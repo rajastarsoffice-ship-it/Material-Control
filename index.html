@@ -7,6 +7,7 @@
   <link id="appFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='Inter,Arial,sans-serif' font-size='22' font-weight='700'%3EDMC%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -53,6 +54,9 @@
           <span class="w-2 h-2 rounded-full bg-amber-500"></span>
           Demo / Lokal
         </span>
+        <button id="btnExportExcel" type="button" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-sm">
+          Export Excel
+        </button>
         <button id="btnSettings" type="button" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
           Pengaturan API
         </button>
@@ -2642,6 +2646,78 @@
     document.getElementById('toastClose').addEventListener('click', () => {
       document.getElementById('toast').classList.add('hidden');
     });
+
+    // Helper sanitasi & ekspor semua data ke Excel (.xlsx) atau CSV
+    function sanitizeForExport(list, omitKeys = ['photoBase64']) {
+      return (Array.isArray(list) ? list : []).map(row => {
+        const clean = {};
+        Object.keys(row || {}).forEach(k => {
+          if (omitKeys.includes(k)) return;
+          clean[k] = row[k] ?? '';
+        });
+        return clean;
+      });
+    }
+
+    function exportAllToExcel() {
+      const sheetsConfig = [
+        { name: 'ONT_MASUK', rows: sanitizeForExport(state.stock) },
+        { name: 'ONT_KELUAR', rows: sanitizeForExport(state.outHistory) },
+        { name: 'CABLE_MASUK', rows: sanitizeForExport(state.cableStock) },
+        { name: 'CABLE_KELUAR', rows: sanitizeForExport(state.cableOutHistory) },
+        { name: 'ACC_MASUK', rows: sanitizeForExport(state.accStock) },
+        { name: 'ACC_KELUAR', rows: sanitizeForExport(state.accOutHistory) },
+        { name: 'TIANG_MASUK', rows: sanitizeForExport(state.tiangStock) },
+        { name: 'TIANG_KELUAR', rows: sanitizeForExport(state.tiangOutHistory) }
+      ];
+
+      const stamp = new Date().toISOString().slice(0, 10);
+      const filename = `DMC_RJS_Rekap_Material_${stamp}.xlsx`;
+
+      if (window.XLSX && typeof XLSX.utils?.book_new === 'function') {
+        try {
+          const wb = XLSX.utils.book_new();
+          sheetsConfig.forEach(cfg => {
+            const data = cfg.rows.length ? cfg.rows : [{ info: 'Belum ada data' }];
+            const ws = XLSX.utils.json_to_sheet(data);
+            XLSX.utils.book_append_sheet(wb, ws, cfg.name);
+          });
+          XLSX.writeFile(wb, filename);
+          showToast(`Berhasil mengunduh ${filename} (8 sheet).`, 'success');
+          return;
+        } catch (err) {
+          console.error('Export XLSX gagal, fallback ke CSV:', err);
+        }
+      }
+
+      // Fallback CSV jika CDN SheetJS tidak termuat
+      const csvParts = [];
+      sheetsConfig.forEach(cfg => {
+        csvParts.push(`### ${cfg.name} ###`);
+        if (!cfg.rows.length) {
+          csvParts.push('Belum ada data');
+          return;
+        }
+        const headers = Object.keys(cfg.rows[0]);
+        csvParts.push(headers.join(','));
+        cfg.rows.forEach(r => {
+          const line = headers.map(h => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(',');
+          csvParts.push(line);
+        });
+        csvParts.push('');
+      });
+
+      const blob = new Blob([csvParts.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `DMC_RJS_Rekap_Material_${stamp}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('SheetJS tidak tersedia, diunduh sebagai CSV.', 'info');
+    }
+
+    document.getElementById('btnExportExcel').addEventListener('click', exportAllToExcel);
 
     // Init
     applyAppLogo();

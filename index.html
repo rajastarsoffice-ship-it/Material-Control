@@ -1109,6 +1109,7 @@
     const STORAGE_KEY = 'dmc_rjs_ont_v1';
     const API_KEY = 'dmc_rjs_api_url';
     const LOGO_KEY = 'dmc_rjs_logo_data';
+    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwbCKTSDjj2NxQ9QF3rSqhJXcl4Y7sQYsYdodBAIl1bKuDgSCadxvPJRzWLrMktkZKG/exec';
 
     const state = {
       stock: [],
@@ -1130,7 +1131,7 @@
     let toastTimer = null;
 
     function getApiUrl() {
-      return (localStorage.getItem(API_KEY) || '').trim();
+      return (localStorage.getItem(API_KEY) || DEFAULT_API_URL || '').trim();
     }
 
     function updateConnectionBadge() {

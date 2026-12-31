@@ -1,0 +1,2381 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DMC RJS — Pencatatan Material ONT</title>
+  <link id="appFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='Inter,Arial,sans-serif' font-size='22' font-weight='700'%3EDMC%3C/text%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .modal-backdrop { background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(3px); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-sm shadow overflow-hidden border border-slate-200 shrink-0">
+          <img id="appLogoImg" src="" alt="Logo DMC RJS" class="hidden w-full h-full object-cover" />
+          <span id="appLogoFallback" class="w-full h-full bg-brand-600 flex items-center justify-center">DMC</span>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">DMC RJS</h1>
+          <p class="text-xs text-slate-500">RajaStars Media Nusantara • Material ONT, Cable, Acc &amp; Tiang</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="connectionBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
+          <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+          Demo / Lokal
+        </span>
+        <button id="btnSettings" type="button" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+          Pengaturan API
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="max-w-6xl mx-auto px-4 flex gap-1 overflow-x-auto border-t border-slate-100">
+      <button data-tab="masuk" class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-brand-600 text-brand-700 whitespace-nowrap transition">
+        ONT Masuk
+      </button>
+      <button data-tab="keluar" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition">
+        ONT Keluar
+      </button>
+      <button data-tab="stok" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition">
+        Stok &amp; Pencarian
+      </button>
+      <button data-tab="riwayat" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition">
+        Riwayat Keluar
+      </button>
+      <button data-tab="cable" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition">
+        Material Cable
+      </button>
+      <button data-tab="acc" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition">
+        Material Accessories
+      </button>
+      <button data-tab="tiang" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition">
+        Material Tiang
+      </button>
+    </nav>
+  </header>
+
+  <!-- Toast / Alert Banner -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 max-w-sm w-[calc(100%-2.5rem)] hidden">
+    <div id="toastInner" class="rounded-2xl px-4 py-3 text-sm font-medium shadow-lg border flex items-start gap-2.5 bg-slate-900 text-white border-slate-700">
+      <span id="toastText" class="flex-1"></span>
+      <button id="toastClose" type="button" class="text-slate-300 hover:text-white text-xs font-bold">✕</button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-5">
+    <!-- Summary Cards -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+        <p class="text-xs text-slate-500">Stok ONT Aktif</p>
+        <p id="statStock" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+        <p class="text-xs text-slate-500">Total ONT Keluar</p>
+        <p id="statOut" class="text-2xl font-bold text-brand-700 mt-1">0</p>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+        <p class="text-xs text-slate-500">Status Baru</p>
+        <p id="statNew" class="text-2xl font-bold text-emerald-600 mt-1">0</p>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+        <p class="text-xs text-slate-500">Rusak / Dismantel</p>
+        <p id="statIssue" class="text-2xl font-bold text-rose-600 mt-1">0</p>
+      </div>
+    </section>
+
+    <!-- TAB 1: ONT MASUK -->
+    <section id="panel-masuk" class="tab-panel bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Input ONT Masuk</h2>
+          <p class="text-xs text-slate-500">Catat material ONT baru masuk ke stok DMC RJS.</p>
+        </div>
+      </div>
+
+      <form id="formMasuk" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Merk ONT -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Merk ONT *</label>
+            <select id="masukMerk" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-brand-600 focus:border-brand-600 outline-none">
+              <option value="Huawei">Huawei</option>
+              <option value="Nokia">Nokia</option>
+              <option value="Fiberhome">Fiberhome</option>
+              <option value="MANUAL">Pengisian Manual</option>
+            </select>
+            <input id="masukMerkManual" type="text" placeholder="Ketik merk ONT manual..." class="hidden mt-2 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-600 outline-none" />
+          </div>
+
+          <!-- Nomor SN + Barcode Scan -->
+          <div class="sm:col-span-2 lg:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nomor SN (Serial Number) *</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="masukSN" type="text" required placeholder="Scan barcode atau ketik Nomor SN..." class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono uppercase focus:ring-2 focus:ring-brand-600 outline-none" />
+              <button type="button" data-scan-target="masukSN" class="btn-scan px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold whitespace-nowrap transition">
+                Scan Barcode
+              </button>
+              <label class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium whitespace-nowrap cursor-pointer text-center transition">
+                App Scanner
+                <input type="file" accept="image/*" capture="environment" data-file-scan="masukSN" class="hidden" />
+              </label>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1">Gunakan tombol <b>Scan Barcode</b> untuk izin kamera langsung, atau <b>App Scanner</b> untuk foto barcode.</p>
+          </div>
+
+          <!-- Status -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Status *</label>
+            <select id="masukStatus" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-brand-600 outline-none">
+              <option value="Baru">Baru</option>
+              <option value="Rusak">Rusak</option>
+              <option value="Tidak detek">Tidak detek</option>
+              <option value="Dismantel">Dismantel</option>
+            </select>
+          </div>
+
+          <!-- Nama Customer -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Customer</label>
+            <div class="flex gap-2">
+              <input id="masukCustName" type="text" placeholder="Nama customer manual..." class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-600 outline-none" />
+              <button type="button" id="btnCustEmpty" class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-600 whitespace-nowrap">
+                Kosongkan
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">Kosongkan jika tidak terdeteksi.</p>
+          </div>
+
+          <!-- ID Customer -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">ID Customer</label>
+            <input id="masukCustId" type="text" placeholder="ID customer manual (opsional)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-600 outline-none" />
+          </div>
+
+          <!-- Area / Stasiun -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Area / Stasiun *</label>
+            <select id="masukArea" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-brand-600 outline-none">
+              <option value="Tasikmalaya">Tasikmalaya</option>
+              <option value="Rajapolah">Rajapolah</option>
+              <option value="Ciawi">Ciawi</option>
+            </select>
+          </div>
+
+          <!-- Nomor PO -->
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nomor PO / Referensi *</label>
+            <select id="masukPO" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-brand-600 outline-none"></select>
+            <input id="masukPOManual" type="text" placeholder="Ketik Nomor PO manual..." class="hidden mt-2 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-600 outline-none" />
+          </div>
+        </div>
+
+        <!-- Foto Perangkat / ONT -->
+        <div class="border border-dashed border-slate-300 rounded-2xl p-4 bg-slate-50/70">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="text-sm font-semibold text-slate-800">Foto Perangkat / ONT</p>
+              <p class="text-xs text-slate-500">Ambil foto langsung dari kamera atau pilih dari galeri (otomatis dikompres).</p>
+            </div>
+            <div class="flex gap-2">
+              <label class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs sm:text-sm font-medium text-slate-700 cursor-pointer transition">
+                Ambil Foto / Galeri
+                <input id="masukPhotoInput" type="file" accept="image/*" capture="environment" class="hidden" />
+              </label>
+              <button id="btnClearMasukPhoto" type="button" class="hidden px-3 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-medium hover:bg-rose-100">
+                Hapus Foto
+              </button>
+            </div>
+          </div>
+          <div id="masukPhotoPreviewWrap" class="hidden mt-3">
+            <img id="masukPhotoPreview" src="" alt="Preview ONT" class="w-40 h-40 object-cover rounded-xl border border-slate-200 shadow-sm" />
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="reset" id="btnResetMasuk" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition">
+            Reset
+          </button>
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow transition">
+            Simpan ONT Masuk
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- TAB 2: ONT KELUAR -->
+    <section id="panel-keluar" class="tab-panel hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
+      <div class="mb-5">
+        <h2 class="text-lg font-bold text-slate-900">Input ONT Keluar</h2>
+        <p class="text-xs text-slate-500">Data ONT yang diinput di sini otomatis berkurang dari stok ONT Masuk.</p>
+      </div>
+
+      <form id="formKeluar" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nomor SN ONT Keluar *</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="keluarSN" type="text" required list="stockSNList" placeholder="Scan atau pilih SN dari stok masuk..." class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono uppercase focus:ring-2 focus:ring-brand-600 outline-none" />
+              <datalist id="stockSNList"></datalist>
+              <button type="button" data-scan-target="keluarSN" class="btn-scan px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold whitespace-nowrap transition">
+                Scan Barcode
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tujuan / Teknisi *</label>
+            <input id="keluarTujuan" type="text" required placeholder="Nama teknisi / instalasi / WO..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-600 outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Customer (Opsional)</label>
+            <input id="keluarCustName" type="text" placeholder="Kosongkan jika ikut data stok" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-600 outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">ID Customer (Opsional)</label>
+            <input id="keluarCustId" type="text" placeholder="ID customer tujuan" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-600 outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Catatan Keluar</label>
+            <input id="keluarCatatan" type="text" placeholder="Keterangan tambahan..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-600 outline-none" />
+          </div>
+        </div>
+
+        <!-- Matched Stock Preview -->
+        <div id="keluarPreview" class="hidden rounded-2xl border border-brand-200 bg-brand-50/70 p-4 flex flex-wrap items-center gap-4">
+          <img id="keluarPreviewImg" src="" alt="Foto ONT" class="w-16 h-16 rounded-xl object-cover border border-brand-200 bg-white" />
+          <div class="text-xs sm:text-sm space-y-0.5">
+            <p class="font-bold text-slate-900" id="keluarPreviewTitle"></p>
+            <p class="text-slate-600" id="keluarPreviewMeta"></p>
+          </div>
+        </div>
+
+        <div class="flex justify-end">
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow transition">
+            Proses ONT Keluar (Kurangi Stok)
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- TAB 3: STOK & PENCARIAN -->
+    <section id="panel-stok" class="tab-panel hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Data Stok ONT Masuk</h2>
+          <p class="text-xs text-slate-500">Deteksi otomatis SN yang sudah masuk, cari data, atau edit kapan saja.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <input id="searchStock" type="search" placeholder="Cari SN, Merk, Customer, ID, Area, PO..." class="w-full sm:w-64 rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-600 outline-none" />
+          <select id="filterStatus" class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+            <option value="">Semua Status</option>
+            <option value="Baru">Baru</option>
+            <option value="Rusak">Rusak</option>
+            <option value="Tidak detek">Tidak detek</option>
+            <option value="Dismantel">Dismantel</option>
+          </select>
+          <select id="filterArea" class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+            <option value="">Semua Area</option>
+            <option value="Tasikmalaya">Tasikmalaya</option>
+            <option value="Rajapolah">Rajapolah</option>
+            <option value="Ciawi">Ciawi</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 text-xs uppercase text-slate-500 bg-slate-50">
+              <th class="py-3 px-3 rounded-tl-xl">Foto</th>
+              <th class="py-3 px-3">Nomor SN</th>
+              <th class="py-3 px-3">Merk</th>
+              <th class="py-3 px-3">Status</th>
+              <th class="py-3 px-3">Customer</th>
+              <th class="py-3 px-3">Area &amp; PO</th>
+              <th class="py-3 px-3 text-right rounded-tr-xl">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="stockTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: RIWAYAT KELUAR -->
+    <section id="panel-riwayat" class="tab-panel hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
+      <div class="mb-4">
+        <h2 class="text-lg font-bold text-slate-900">Riwayat ONT Keluar</h2>
+        <p class="text-xs text-slate-500">Daftar ONT yang sudah dikeluarkan dari stok.</p>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 text-xs uppercase text-slate-500 bg-slate-50">
+              <th class="py-3 px-3 rounded-tl-xl">Waktu</th>
+              <th class="py-3 px-3">Nomor SN</th>
+              <th class="py-3 px-3">Merk</th>
+              <th class="py-3 px-3">Tujuan / Teknisi</th>
+              <th class="py-3 px-3">Customer</th>
+              <th class="py-3 px-3 rounded-tr-xl">Catatan</th>
+            </tr>
+          </thead>
+          <tbody id="outTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 5: MATERIAL CABLE -->
+    <section id="panel-cable" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Material Cable</h2>
+            <p class="text-xs text-slate-500">Pencatatan kabel feeder masuk, keluar (otomatis mengurangi stok), dan dokumentasi foto.</p>
+          </div>
+          <div class="flex gap-2 bg-slate-100 p-1 rounded-xl">
+            <button type="button" data-cable-mode="masuk" class="cable-mode-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-brand-700 shadow-sm">
+              Cable Masuk
+            </button>
+            <button type="button" data-cable-mode="keluar" class="cable-mode-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900">
+              Cable Keluar
+            </button>
+          </div>
+        </div>
+
+        <!-- Sub-menu Cable Masuk -->
+        <form id="formCableMasuk" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tanggal Input (Tgl/Bln/Thn) *</label>
+              <input id="cableDate" type="date" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-brand-600 outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Cable Name *</label>
+              <select id="cableName" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-brand-600 outline-none">
+                <option value="Feeder 96C">Feeder 96C</option>
+                <option value="Feeder 48C">Feeder 48C</option>
+                <option value="Feeder 24C">Feeder 24C</option>
+                <option value="Feeder 144C">Feeder 144C</option>
+                <option value="Feeder 288C">Feeder 288C</option>
+                <option value="Precon 50M">Precon 50M</option>
+                <option value="Precon 100M">Precon 100M</option>
+                <option value="Precon 150M">Precon 150M</option>
+                <option value="Patchcord SC/SC">Patchcord SC/SC</option>
+                <option value="Patchcord SC/LC">Patchcord SC/LC</option>
+                <option value="Patchcore LC/LC">Patchcore LC/LC</option>
+                <option value="Pigtail">Pigtail</option>
+                <option value="MANUAL">Isi Manual</option>
+              </select>
+              <input id="cableNameManual" type="text" placeholder="Ketik nama kabel manual..." class="hidden mt-2 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-600 outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Quantity *</label>
+              <input id="cableQty" type="number" min="1" step="any" required placeholder="Contoh: 1000 (meter) atau 1 (drum)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-600 outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Area / Stasiun *</label>
+              <select id="cableArea" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-brand-600 outline-none">
+                <option value="Tasikmalaya">Tasikmalaya</option>
+                <option value="Rajapolah">Rajapolah</option>
+                <option value="Ciawi">Ciawi</option>
+              </select>
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nomor PO / Referensi *</label>
+              <select id="cablePO" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-brand-600 outline-none"></select>
+              <input id="cablePOManual" type="text" placeholder="Ketik Nomor PO manual..." class="hidden mt-2 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-600 outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Penerima (Isi Manual) *</label>
+              <input id="cableReceiver" type="text" required placeholder="Nama penerima..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-600 outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pengirim (Isi Manual) *</label>
+              <input id="cableSender" type="text" required placeholder="Nama pengirim..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-600 outline-none" />
+            </div>
+          </div>
+
+          <!-- Foto Dokumentasi Kabel -->
+          <div class="border border-dashed border-slate-300 rounded-2xl p-4 bg-slate-50/70">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p class="text-sm font-semibold text-slate-800">Foto Dokumentasi Kabel</p>
+                <p class="text-xs text-slate-500">Ambil foto dokumentasi dari kamera atau galeri (otomatis dikompres).</p>
+              </div>
+              <div class="flex gap-2">
+                <label class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs sm:text-sm font-medium text-slate-700 cursor-pointer transition">
+                  Ambil Foto / Galeri
+                  <input id="cablePhotoInput" type="file" accept="image/*" capture="environment" class="hidden" />
+                </label>
+                <button id="btnClearCablePhoto" type="button" class="hidden px-3 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-medium hover:bg-rose-100">
+                  Hapus Foto
+                </button>
+              </div>
+            </div>
+            <div id="cablePhotoPreviewWrap" class="hidden mt-3">
+              <img id="cablePhotoPreview" src="" alt="Dokumentasi Cable" class="w-40 h-40 object-cover rounded-xl border border-slate-200 shadow-sm" />
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="reset" id="btnResetCable" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition">
+              Reset
+            </button>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow transition">
+              Simpan Cable Masuk
+            </button>
+          </div>
+        </form>
+
+        <!-- Sub-menu Cable Keluar -->
+        <form id="formCableKeluar" class="hidden space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tanggal Keluar *</label>
+              <input id="cableOutDate" type="date" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-brand-600 outline-none" />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih Stok Cable Masuk *</label>
+              <select id="cableOutStockId" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-brand-600 outline-none"></select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Quantity Keluar *</label>
+              <input id="cableOutQty" type="number" min="0.01" step="any" required placeholder="Jumlah yang dikeluarkan..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-600 outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Penerima (Manual) *</label>
+              <input id="cableOutReceiver" type="text" required placeholder="Nama penerima..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-600 outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pengirim (Manual) *</label>
+              <input id="cableOutSender" type="text" required placeholder="Nama pengirim..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-600 outline-none" />
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow transition">
+              Proses Cable Keluar (Kurangi Stok)
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tabel Stok Cable -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Stok Material Cable</h3>
+            <p class="text-xs text-slate-500">Cari berdasarkan nama kabel, area, PO, penerima, atau pengirim.</p>
+          </div>
+          <input id="searchCable" type="search" placeholder="Cari Cable Name, Area, PO, Penerima..." class="w-full sm:w-72 rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-600 outline-none" />
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs uppercase text-slate-500 bg-slate-50">
+                <th class="py-3 px-3 rounded-tl-xl">Foto</th>
+                <th class="py-3 px-3">Tanggal</th>
+                <th class="py-3 px-3">Cable Name</th>
+                <th class="py-3 px-3">Qty</th>
+                <th class="py-3 px-3">Area &amp; PO</th>
+                <th class="py-3 px-3 rounded-tr-xl">Penerima / Pengirim</th>
+              </tr>
+            </thead>
+            <tbody id="cableStockBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tabel Riwayat Cable Keluar -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
+        <h3 class="text-base font-bold text-slate-900 mb-3">Riwayat Cable Keluar</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs uppercase text-slate-500 bg-slate-50">
+                <th class="py-3 px-3 rounded-tl-xl">Tanggal</th>
+                <th class="py-3 px-3">Cable Name</th>
+                <th class="py-3 px-3">Qty Keluar</th>
+                <th class="py-3 px-3">Area &amp; PO</th>
+                <th class="py-3 px-3 rounded-tr-xl">Penerima / Pengirim</th>
+              </tr>
+            </thead>
+            <tbody id="cableOutBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: MATERIAL ACCESSORIES -->
+    <section id="panel-acc" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Material Accessories</h2>
+            <p class="text-xs text-slate-500">Pencatatan aksesoris masuk, keluar (otomatis mengurangi stok), keterangan, dan dokumentasi foto.</p>
+          </div>
+          <div class="flex gap-2 bg-slate-100 p-1 rounded-xl">
+            <button type="button" data-acc-mode="masuk" class="acc-mode-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-brand-700 shadow-sm">
+              Accessories Masuk
+            </button>
+            <button type="button" data-acc-mode="keluar" class="acc-mode-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900">
+              Accessories Keluar
+            </button>
+          </div>
+        </div>
+
+        <!-- Sub-menu Accessories Masuk -->
+        <form id="formAccMasuk" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tanggal Input (Tgl/Bln/Thn) *</label>
+              <input id="accDate" type="date" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-brand-600 outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Accessories Name *</label>
+              <select id="accName" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-brand-600 outline-none">
+                <option value="Clamp A">Clamp A</option>
+                <option value="Clamp S">Clamp S</option>
+                <option value="Clamp Ring">Clamp Ring</option>
+                <option value="Clamp Hook">Clamp Hook</option>
+                <option value="XFrame 80x80">XFrame 80x80</option>
+                <option value="XFrame 40x40">XFrame 40x40</option>
+                <option value="DeadEnd 25/50">DeadEnd 25/50</option>
+                <option value="DeadEnd 50/70">DeadEnd 50/70</option>
+                <option value="DeadEnd 70/90">DeadEnd 70/90</option>
+                <option value="Stoping Bucket">Stoping Bucket</option>
+                <option value="Stainles Belt">Stainles Belt</option>
+                <option value="CLOSURE">Closure</option>
+              </select>
+              <select id="accClosureType" class="hidden mt-2 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm bg-white focus:ring-2 focus:ring-brand-600 outline-none">
+                <option value="Closure Mini 24C">Closure Mini 24C</option>
+                <option value="Closure 24C">Closure 24C</option>
+                <option value="Closure 48C">Closure 48C</option>
+                <option value="Closure 96C">Closure 96C</option>
+                <option value="Closure 144C">Closure 144C</option>
+                <option value="Closure 288C">Closure 288C</option>
+                <option value="ODP 8Port">ODP 8Port</option>
+                <option value="ODC 4port">ODC 4port</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Quantity *</label>
+              <input id="accQty" type="number" min="1" step="any" required placeholder="Jumlah aksesoris..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-600 outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Area / Stasiun *</label>
+              <select id="accArea" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-brand-600 outline-none">
+                <option value="Tasikmalaya">Tasikmalaya</option>
+                <option value="Rajapolah">Rajapolah</option>
+                <option value="Ciawi">Ciawi</option>
+              </select>
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nomor PO / Referensi *</label>
+              <select id="accPO" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-brand-600 outline-none"></select>
+              <input id="accPOManual" type="text" placeholder="Ketik Nomor PO manual..." class="hidden mt-2 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-600 outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Penerima (Isi Manual) *</label>
+              <input id="accReceiver" type="text" required placeholder="Nama penerima..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-600 outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pengirim (Isi Manual) *</label>
+              <input id="accSender" type="text" required placeholder="Nama pengirim..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-600 outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Keterangan</label>
+              <input id="accNotes" type="text" placeholder="Catatan / keterangan tambahan..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-600 outline-none" />
+            </div>
+          </div>
+
+          <!-- Foto Dokumentasi Accessories -->
+          <div class="border border-dashed border-slate-300 rounded-2xl p-4 bg-slate-50/70">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p class="text-sm font-semibold text-slate-800">Foto Dokumentasi Accessories</p>
+                <p class="text-xs text-slate-500">Ambil foto dokumentasi dari kamera atau galeri (otomatis dikompres).</p>
+              </div>
+              <div class="flex gap-2">
+                <label class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs sm:text-sm font-medium text-slate-700 cursor-pointer transition">
+                  Ambil Foto / Galeri
+                  <input id="accPhotoInput" type="file" accept="image/*" capture="environment" class="hidden" />
+                </label>
+                <button id="btnClearAccPhoto" type="button" class="hidden px-3 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-medium hover:bg-rose-100">
+                  Hapus Foto
+                </button>
+              </div>
+            </div>
+            <div id="accPhotoPreviewWrap" class="hidden mt-3">
+              <img id="accPhotoPreview" src="" alt="Dokumentasi Accessories" class="w-40 h-40 object-cover rounded-xl border border-slate-200 shadow-sm" />
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="reset" id="btnResetAcc" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition">
+              Reset
+            </button>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow transition">
+              Simpan Accessories Masuk
+            </button>
+          </div>
+        </form>
+
+        <!-- Sub-menu Accessories Keluar -->
+        <form id="formAccKeluar" class="hidden space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tanggal Keluar *</label>
+              <input id="accOutDate" type="date" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-brand-600 outline-none" />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih Stok Accessories Masuk *</label>
+              <select id="accOutStockId" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-brand-600 outline-none"></select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Quantity Keluar *</label>
+              <input id="accOutQty" type="number" min="0.01" step="any" required placeholder="Jumlah yang dikeluarkan..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-600 outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Penerima (Manual) *</label>
+              <input id="accOutReceiver" type="text" required placeholder="Nama penerima..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-600 outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pengirim (Manual) *</label>
+              <input id="accOutSender" type="text" required placeholder="Nama pengirim..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-600 outline-none" />
+            </div>
+
+            <div class="sm:col-span-2 lg:col-span-3">
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Keterangan</label>
+              <input id="accOutNotes" type="text" placeholder="Catatan / keterangan keluar..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-600 outline-none" />
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow transition">
+              Proses Accessories Keluar (Kurangi Stok)
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tabel Stok Accessories -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Stok Material Accessories</h3>
+            <p class="text-xs text-slate-500">Cari berdasarkan nama aksesoris, area, PO, penerima, pengirim, atau keterangan.</p>
+          </div>
+          <input id="searchAcc" type="search" placeholder="Cari Accessories, Area, PO, Keterangan..." class="w-full sm:w-72 rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-600 outline-none" />
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs uppercase text-slate-500 bg-slate-50">
+                <th class="py-3 px-3 rounded-tl-xl">Foto</th>
+                <th class="py-3 px-3">Tanggal</th>
+                <th class="py-3 px-3">Accessories Name</th>
+                <th class="py-3 px-3">Qty</th>
+                <th class="py-3 px-3">Area &amp; PO</th>
+                <th class="py-3 px-3">Penerima / Pengirim</th>
+                <th class="py-3 px-3 rounded-tr-xl">Keterangan</th>
+              </tr>
+            </thead>
+            <tbody id="accStockBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tabel Riwayat Accessories Keluar -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
+        <h3 class="text-base font-bold text-slate-900 mb-3">Riwayat Accessories Keluar</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs uppercase text-slate-500 bg-slate-50">
+                <th class="py-3 px-3 rounded-tl-xl">Tanggal</th>
+                <th class="py-3 px-3">Accessories Name</th>
+                <th class="py-3 px-3">Qty Keluar</th>
+                <th class="py-3 px-3">Area &amp; PO</th>
+                <th class="py-3 px-3">Penerima / Pengirim</th>
+                <th class="py-3 px-3 rounded-tr-xl">Keterangan</th>
+              </tr>
+            </thead>
+            <tbody id="accOutBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 7: MATERIAL TIANG -->
+    <section id="panel-tiang" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Material Tiang</h2>
+            <p class="text-xs text-slate-500">Pencatatan penerimaan tiang masuk, keluar (otomatis mengurangi stok), catatan, dan foto dokumentasi.</p>
+          </div>
+          <div class="flex gap-2 bg-slate-100 p-1 rounded-xl">
+            <button type="button" data-tiang-mode="masuk" class="tiang-mode-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-brand-700 shadow-sm">
+              Tiang Masuk
+            </button>
+            <button type="button" data-tiang-mode="keluar" class="tiang-mode-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900">
+              Tiang Keluar
+            </button>
+          </div>
+        </div>
+
+        <!-- Sub-menu Tiang Masuk -->
+        <form id="formTiangMasuk" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tanggal Penerimaan (Tgl/Bln/Thn) *</label>
+              <input id="tiangDate" type="date" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-brand-600 outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Model Tiang *</label>
+              <select id="tiangModel" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-brand-600 outline-none">
+                <option value="Tiang 6M">Tiang 6M</option>
+                <option value="Tiang 7M">Tiang 7M</option>
+                <option value="Tiang 9M">Tiang 9M</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Quantity *</label>
+              <input id="tiangQty" type="number" min="1" step="any" required placeholder="Jumlah batang tiang..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-600 outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Area / Stasiun *</label>
+              <select id="tiangArea" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-brand-600 outline-none">
+                <option value="Tasikmalaya">Tasikmalaya</option>
+                <option value="Rajapolah">Rajapolah</option>
+                <option value="Ciawi">Ciawi</option>
+              </select>
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nomor PO / Referensi *</label>
+              <select id="tiangPO" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-brand-600 outline-none"></select>
+              <input id="tiangPOManual" type="text" placeholder="Ketik Nomor PO manual..." class="hidden mt-2 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-600 outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Penerima (Isi Manual) *</label>
+              <input id="tiangReceiver" type="text" required placeholder="Nama penerima..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-600 outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pengirim (Isi Manual) *</label>
+              <input id="tiangSender" type="text" required placeholder="Nama pengirim..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-600 outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Catatan</label>
+              <input id="tiangNotes" type="text" placeholder="Catatan penerimaan tiang..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-600 outline-none" />
+            </div>
+          </div>
+
+          <!-- Foto Dokumentasi Tiang -->
+          <div class="border border-dashed border-slate-300 rounded-2xl p-4 bg-slate-50/70">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p class="text-sm font-semibold text-slate-800">Foto Dokumentasi Tiang</p>
+                <p class="text-xs text-slate-500">Ambil foto dokumentasi dari kamera atau galeri (otomatis dikompres).</p>
+              </div>
+              <div class="flex gap-2">
+                <label class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs sm:text-sm font-medium text-slate-700 cursor-pointer transition">
+                  Ambil Foto / Galeri
+                  <input id="tiangPhotoInput" type="file" accept="image/*" capture="environment" class="hidden" />
+                </label>
+                <button id="btnClearTiangPhoto" type="button" class="hidden px-3 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-medium hover:bg-rose-100">
+                  Hapus Foto
+                </button>
+              </div>
+            </div>
+            <div id="tiangPhotoPreviewWrap" class="hidden mt-3">
+              <img id="tiangPhotoPreview" src="" alt="Dokumentasi Tiang" class="w-40 h-40 object-cover rounded-xl border border-slate-200 shadow-sm" />
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="reset" id="btnResetTiang" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition">
+              Reset
+            </button>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow transition">
+              Simpan Tiang Masuk
+            </button>
+          </div>
+        </form>
+
+        <!-- Sub-menu Tiang Keluar -->
+        <form id="formTiangKeluar" class="hidden space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tanggal Keluar *</label>
+              <input id="tiangOutDate" type="date" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-brand-600 outline-none" />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih Stok Tiang Masuk *</label>
+              <select id="tiangOutStockId" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-brand-600 outline-none"></select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Quantity Keluar *</label>
+              <input id="tiangOutQty" type="number" min="0.01" step="any" required placeholder="Jumlah batang keluar..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-600 outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Penerima (Manual) *</label>
+              <input id="tiangOutReceiver" type="text" required placeholder="Nama penerima..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-600 outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pengirim (Manual) *</label>
+              <input id="tiangOutSender" type="text" required placeholder="Nama pengirim..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-600 outline-none" />
+            </div>
+
+            <div class="sm:col-span-2 lg:col-span-3">
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Catatan</label>
+              <input id="tiangOutNotes" type="text" placeholder="Catatan pengeluaran tiang..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-brand-600 outline-none" />
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow transition">
+              Proses Tiang Keluar (Kurangi Stok)
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tabel Stok Tiang -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Stok Material Tiang</h3>
+            <p class="text-xs text-slate-500">Cari berdasarkan model tiang, area, PO, penerima, pengirim, atau catatan.</p>
+          </div>
+          <input id="searchTiang" type="search" placeholder="Cari Model Tiang, Area, PO, Catatan..." class="w-full sm:w-72 rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-brand-600 outline-none" />
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs uppercase text-slate-500 bg-slate-50">
+                <th class="py-3 px-3 rounded-tl-xl">Foto</th>
+                <th class="py-3 px-3">Tanggal</th>
+                <th class="py-3 px-3">Model Tiang</th>
+                <th class="py-3 px-3">Qty</th>
+                <th class="py-3 px-3">Area &amp; PO</th>
+                <th class="py-3 px-3">Penerima / Pengirim</th>
+                <th class="py-3 px-3 rounded-tr-xl">Catatan</th>
+              </tr>
+            </thead>
+            <tbody id="tiangStockBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tabel Riwayat Tiang Keluar -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
+        <h3 class="text-base font-bold text-slate-900 mb-3">Riwayat Tiang Keluar</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs uppercase text-slate-500 bg-slate-50">
+                <th class="py-3 px-3 rounded-tl-xl">Tanggal</th>
+                <th class="py-3 px-3">Model Tiang</th>
+                <th class="py-3 px-3">Qty Keluar</th>
+                <th class="py-3 px-3">Area &amp; PO</th>
+                <th class="py-3 px-3">Penerima / Pengirim</th>
+                <th class="py-3 px-3 rounded-tr-xl">Catatan</th>
+              </tr>
+            </thead>
+            <tbody id="tiangOutBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Barcode Scanner -->
+  <div id="scannerModal" class="fixed inset-0 z-50 modal-backdrop hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-slate-900">Scan Barcode Nomor SN</h3>
+        <button id="closeScannerModal" type="button" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <div id="qrReader" class="w-full rounded-xl overflow-hidden bg-slate-900 min-h-[240px]"></div>
+      <p class="text-xs text-slate-500">Izinkan akses kamera perangkat saat diminta. Arahkan barcode SN ke dalam kotak.</p>
+    </div>
+  </div>
+
+  <!-- Modal Edit Data -->
+  <div id="editModal" class="fixed inset-0 z-50 modal-backdrop hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-slate-900">Edit Data ONT Masuk</h3>
+        <button id="closeEditModal" type="button" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <form id="formEdit" class="space-y-3">
+        <input type="hidden" id="editId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor SN</label>
+            <input id="editSN" type="text" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono uppercase" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Merk ONT</label>
+            <input id="editMerk" type="text" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+            <select id="editStatus" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+              <option value="Baru">Baru</option>
+              <option value="Rusak">Rusak</option>
+              <option value="Tidak detek">Tidak detek</option>
+              <option value="Dismantel">Dismantel</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Area / Stasiun</label>
+            <select id="editArea" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+              <option value="Tasikmalaya">Tasikmalaya</option>
+              <option value="Rajapolah">Rajapolah</option>
+              <option value="Ciawi">Ciawi</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Customer</label>
+            <input id="editCustName" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ID Customer</label>
+            <input id="editCustId" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor PO</label>
+            <input id="editPO" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-2">
+          <button type="button" id="btnDeleteStock" class="px-3.5 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-semibold hover:bg-rose-100">
+            Hapus Data
+          </button>
+          <div class="flex gap-2">
+            <button type="button" id="cancelEdit" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-medium">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-sm font-semibold">Simpan Perubahan</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Pengaturan Apps Script URL -->
+  <div id="settingsModal" class="fixed inset-0 z-50 modal-backdrop hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-slate-900">Pengaturan Apps Script Web App</h3>
+        <button id="closeSettingsModal" type="button" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-500">
+        Tempel URL deployment Google Apps Script (<code>/exec</code>). Jika kosong, aplikasi berjalan dalam mode penyimpanan lokal browser.
+      </p>
+      <input id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+
+      <div class="border-t border-slate-100 pt-3 space-y-2">
+        <label class="block text-xs font-semibold text-slate-700">Logo Aplikasi (Opsional, tersimpan di perangkat)</label>
+        <div class="flex items-center gap-3">
+          <img id="logoSettingsPreview" src="" alt="Preview Logo" class="hidden w-12 h-12 rounded-xl object-cover border border-slate-200" />
+          <label class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700 cursor-pointer">
+            Pilih Gambar Logo
+            <input id="logoUploadInput" type="file" accept="image/*" class="hidden" />
+          </label>
+          <button id="btnResetLogo" type="button" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-medium">
+            Reset Logo
+          </button>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2">
+        <button id="btnClearApi" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-medium">Mode Lokal</button>
+        <button id="btnSaveApi" type="button" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-sm font-semibold">Simpan &amp; Sinkron</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Konfigurasi Area & PO sesuai permintaan
+    const PO_BY_AREA = {
+      Tasikmalaya: ['PO.2025.05.00191', 'PO.2025.10.00068', 'PO.2025.03.00251', 'ISI MANUAL'],
+      Rajapolah: ['PO.2025.05.00190', 'PO.2025.03.00248', 'PO.IJE.07.2026.00152', 'ISI MANUAL'],
+      Ciawi: ['PO.2025.06.00017', 'PO.2025.03.00396', 'ISI MANUAL']
+    };
+
+    const STORAGE_KEY = 'dmc_rjs_ont_v1';
+    const API_KEY = 'dmc_rjs_api_url';
+    const LOGO_KEY = 'dmc_rjs_logo_data';
+
+    const state = {
+      stock: [],
+      outHistory: [],
+      cableStock: [],
+      cableOutHistory: [],
+      accStock: [],
+      accOutHistory: [],
+      tiangStock: [],
+      tiangOutHistory: []
+    };
+
+    let currentMasukPhoto = '';
+    let currentCablePhoto = '';
+    let currentAccPhoto = '';
+    let currentTiangPhoto = '';
+    let html5QrScanner = null;
+    let activeScanTargetId = '';
+    let toastTimer = null;
+
+    function getApiUrl() {
+      return (localStorage.getItem(API_KEY) || '').trim();
+    }
+
+    function updateConnectionBadge() {
+      const badge = document.getElementById('connectionBadge');
+      if (!badge) return;
+      const connected = Boolean(getApiUrl());
+      if (connected) {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span>Terhubung Apps Script';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200';
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span>Demo / Lokal';
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const toast = document.getElementById('toast');
+      const inner = document.getElementById('toastInner');
+      const text = document.getElementById('toastText');
+      if (!toast || !inner || !text) return;
+
+      const styles = {
+        success: 'bg-emerald-900 text-white border-emerald-700',
+        error: 'bg-rose-900 text-white border-rose-700',
+        info: 'bg-slate-900 text-white border-slate-700'
+      };
+      inner.className = `rounded-2xl px-4 py-3 text-sm font-medium shadow-lg border flex items-start gap-2.5 ${styles[type] || styles.info}`;
+      text.textContent = message;
+      toast.classList.remove('hidden');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3600);
+    }
+
+    function applyAppLogo() {
+      const logoData = (localStorage.getItem(LOGO_KEY) || '').trim();
+      const img = document.getElementById('appLogoImg');
+      const fallback = document.getElementById('appLogoFallback');
+      const preview = document.getElementById('logoSettingsPreview');
+      const favicon = document.getElementById('appFavicon');
+
+      if (logoData) {
+        img.src = logoData;
+        img.classList.remove('hidden');
+        fallback.classList.add('hidden');
+        if (preview) {
+          preview.src = logoData;
+          preview.classList.remove('hidden');
+        }
+        if (favicon) {
+          favicon.setAttribute('type', 'image/png');
+          favicon.setAttribute('href', logoData);
+        }
+      } else {
+        img.src = '';
+        img.classList.add('hidden');
+        fallback.classList.remove('hidden');
+        if (preview) {
+          preview.src = '';
+          preview.classList.add('hidden');
+        }
+      }
+    }
+
+    function saveLocalState() {
+      const compactState = {
+        stock: state.stock.map(x => ({ ...x, photoBase64: '' })),
+        outHistory: state.outHistory,
+        cableStock: state.cableStock.map(x => ({ ...x, photoBase64: '' })),
+        cableOutHistory: state.cableOutHistory,
+        accStock: state.accStock.map(x => ({ ...x, photoBase64: '' })),
+        accOutHistory: state.accOutHistory,
+        tiangStock: state.tiangStock.map(x => ({ ...x, photoBase64: '' })),
+        tiangOutHistory: state.tiangOutHistory
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(compactState));
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.stock = Array.isArray(parsed.stock) ? parsed.stock : [];
+          state.outHistory = Array.isArray(parsed.outHistory) ? parsed.outHistory : [];
+          state.cableStock = Array.isArray(parsed.cableStock) ? parsed.cableStock : [];
+          state.cableOutHistory = Array.isArray(parsed.cableOutHistory) ? parsed.cableOutHistory : [];
+          state.accStock = Array.isArray(parsed.accStock) ? parsed.accStock : [];
+          state.accOutHistory = Array.isArray(parsed.accOutHistory) ? parsed.accOutHistory : [];
+          state.tiangStock = Array.isArray(parsed.tiangStock) ? parsed.tiangStock : [];
+          state.tiangOutHistory = Array.isArray(parsed.tiangOutHistory) ? parsed.tiangOutHistory : [];
+        }
+      } catch (e) {
+        console.error('Gagal memuat state lokal:', e);
+      }
+    }
+
+    async function callApi(payload) {
+      const url = getApiUrl();
+      if (!url) return null;
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Respons API tidak valid');
+        return data;
+      } catch (err) {
+        console.error(err);
+        showToast('Sinkronisasi Apps Script gagal: ' + err.message, 'error');
+        return null;
+      }
+    }
+
+    async function syncAll() {
+      updateConnectionBadge();
+      const url = getApiUrl();
+      if (url) {
+        const res = await callApi({ action: 'list' });
+        if (res && res.data) {
+          state.stock = res.data.stock || [];
+          state.outHistory = res.data.outHistory || [];
+          state.cableStock = res.data.cableStock || [];
+          state.cableOutHistory = res.data.cableOutHistory || [];
+          state.accStock = res.data.accStock || [];
+          state.accOutHistory = res.data.accOutHistory || [];
+          state.tiangStock = res.data.tiangStock || [];
+          state.tiangOutHistory = res.data.tiangOutHistory || [];
+          saveLocalState();
+        }
+      }
+      renderAll();
+    }
+
+    // Kompres gambar agar ringan untuk Sheets/Drive/LocalStorage
+    function compressImage(file, maxSize = 800, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let { width, height } = img;
+            if (width > height && width > maxSize) {
+              height = Math.round((height * maxSize) / width);
+              width = maxSize;
+            } else if (height > maxSize) {
+              width = Math.round((width * maxSize) / height);
+              height = maxSize;
+            }
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Populate PO berdasarkan Area
+    function populatePOSelect() {
+      const area = document.getElementById('masukArea').value;
+      const poSelect = document.getElementById('masukPO');
+      const manualInput = document.getElementById('masukPOManual');
+      const list = PO_BY_AREA[area] || ['ISI MANUAL'];
+      poSelect.innerHTML = list.map(po => `<option value="${po}">${po}</option>`).join('');
+      togglePOManual();
+    }
+
+    function togglePOManual() {
+      const poSelect = document.getElementById('masukPO');
+      const manualInput = document.getElementById('masukPOManual');
+      const isManual = poSelect.value === 'ISI MANUAL';
+      manualInput.classList.toggle('hidden', !isManual);
+      manualInput.required = isManual;
+    }
+
+    function populateCablePOSelect() {
+      const area = document.getElementById('cableArea').value;
+      const poSelect = document.getElementById('cablePO');
+      const list = PO_BY_AREA[area] || ['ISI MANUAL'];
+      poSelect.innerHTML = list.map(po => `<option value="${po}">${po}</option>`).join('');
+      toggleCablePOManual();
+    }
+
+    function toggleCablePOManual() {
+      const poSelect = document.getElementById('cablePO');
+      const manualInput = document.getElementById('cablePOManual');
+      const isManual = poSelect.value === 'ISI MANUAL';
+      manualInput.classList.toggle('hidden', !isManual);
+      manualInput.required = isManual;
+    }
+
+    function toggleCableNameManual() {
+      const nameSelect = document.getElementById('cableName');
+      const manualInput = document.getElementById('cableNameManual');
+      const isManual = nameSelect.value === 'MANUAL';
+      manualInput.classList.toggle('hidden', !isManual);
+      manualInput.required = isManual;
+    }
+
+    function populateAccPOSelect() {
+      const area = document.getElementById('accArea').value;
+      const poSelect = document.getElementById('accPO');
+      const list = PO_BY_AREA[area] || ['ISI MANUAL'];
+      poSelect.innerHTML = list.map(po => `<option value="${po}">${po}</option>`).join('');
+      toggleAccPOManual();
+    }
+
+    function toggleAccPOManual() {
+      const poSelect = document.getElementById('accPO');
+      const manualInput = document.getElementById('accPOManual');
+      const isManual = poSelect.value === 'ISI MANUAL';
+      manualInput.classList.toggle('hidden', !isManual);
+      manualInput.required = isManual;
+    }
+
+    function toggleAccClosureType() {
+      const nameSelect = document.getElementById('accName');
+      const closureSelect = document.getElementById('accClosureType');
+      const isClosure = nameSelect.value === 'CLOSURE';
+      closureSelect.classList.toggle('hidden', !isClosure);
+      closureSelect.required = isClosure;
+    }
+
+    function populateTiangPOSelect() {
+      const area = document.getElementById('tiangArea').value;
+      const poSelect = document.getElementById('tiangPO');
+      const list = PO_BY_AREA[area] || ['ISI MANUAL'];
+      poSelect.innerHTML = list.map(po => `<option value="${po}">${po}</option>`).join('');
+      toggleTiangPOManual();
+    }
+
+    function toggleTiangPOManual() {
+      const poSelect = document.getElementById('tiangPO');
+      const manualInput = document.getElementById('tiangPOManual');
+      const isManual = poSelect.value === 'ISI MANUAL';
+      manualInput.classList.toggle('hidden', !isManual);
+      manualInput.required = isManual;
+    }
+
+    function statusBadge(status) {
+      const map = {
+        'Baru': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        'Rusak': 'bg-rose-50 text-rose-700 border-rose-200',
+        'Tidak detek': 'bg-amber-50 text-amber-700 border-amber-200',
+        'Dismantel': 'bg-slate-100 text-slate-700 border-slate-200'
+      };
+      const cls = map[status] || 'bg-slate-100 text-slate-700 border-slate-200';
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${cls}">${status || '-'}</span>`;
+    }
+
+    function renderStockTable() {
+      const q = (document.getElementById('searchStock').value || '').trim().toLowerCase();
+      const statusFilter = document.getElementById('filterStatus').value;
+      const areaFilter = document.getElementById('filterArea').value;
+
+      const filtered = state.stock.filter(item => {
+        if (statusFilter && item.status !== statusFilter) return false;
+        if (areaFilter && item.area !== areaFilter) return false;
+        if (!q) return true;
+        const hay = [item.sn, item.merk, item.status, item.customerName, item.customerId, item.area, item.po]
+          .join(' ').toLowerCase();
+        return hay.includes(q);
+      });
+
+      const tbody = document.getElementById('stockTableBody');
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Tidak ada data ONT masuk yang cocok.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => {
+        const imgSrc = item.photoUrl || 'https://placehold.co/80x80/e2e8f0/475569?text=ONT';
+        return `
+          <tr class="hover:bg-slate-50/80">
+            <td class="py-2.5 px-3">
+              <img src="${imgSrc}" onerror="this.src='https://placehold.co/80x80/e2e8f0/475569?text=ONT'" alt="ONT" class="w-12 h-12 rounded-lg object-cover border border-slate-200" />
+            </td>
+            <td class="py-2.5 px-3 font-mono font-semibold text-slate-900">${item.sn}</td>
+            <td class="py-2.5 px-3">${item.merk}</td>
+            <td class="py-2.5 px-3">${statusBadge(item.status)}</td>
+            <td class="py-2.5 px-3">
+              <div class="font-medium text-slate-800">${item.customerName || '<span class="text-slate-400 italic">Kosong</span>'}</div>
+              <div class="text-xs text-slate-500">${item.customerId || '-'}</div>
+            </td>
+            <td class="py-2.5 px-3">
+              <div class="font-medium text-slate-800">${item.area}</div>
+              <div class="text-xs text-slate-500">${item.po || '-'}</div>
+            </td>
+            <td class="py-2.5 px-3 text-right">
+              <button type="button" onclick="openEditModal('${item.id}')" class="px-3 py-1.5 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-semibold">
+                Edit
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderOutTable() {
+      const tbody = document.getElementById('outTableBody');
+      if (!state.outHistory.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada riwayat ONT keluar.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.outHistory.map(row => `
+        <tr class="hover:bg-slate-50/80">
+          <td class="py-2.5 px-3 text-xs text-slate-500 whitespace-nowrap">${row.timestamp || '-'}</td>
+          <td class="py-2.5 px-3 font-mono font-semibold text-slate-900">${row.sn}</td>
+          <td class="py-2.5 px-3">${row.merk || '-'}</td>
+          <td class="py-2.5 px-3 font-medium text-slate-800">${row.destination || '-'}</td>
+          <td class="py-2.5 px-3">
+            <div>${row.customerName || '-'}</div>
+            <div class="text-xs text-slate-500">${row.customerId || ''}</div>
+          </td>
+          <td class="py-2.5 px-3 text-slate-600">${row.notes || '-'}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAll() {
+      renderStats();
+      renderStockTable();
+      renderOutTable();
+      renderCableStockSelect();
+      renderCableStockTable();
+      renderCableOutTable();
+      renderAccStockSelect();
+      renderAccStockTable();
+      renderAccOutTable();
+      renderTiangStockSelect();
+      renderTiangStockTable();
+      renderTiangOutTable();
+    }
+
+    function renderStats() {
+      const totalStock = state.stock.length;
+      const totalOut = state.outHistory.length;
+      const totalNew = state.stock.filter(x => x.status === 'Baru').length;
+      const totalIssue = state.stock.filter(x => x.status === 'Rusak' || x.status === 'Dismantel').length;
+
+      document.getElementById('statStock').textContent = totalStock;
+      document.getElementById('statOut').textContent = totalOut;
+      document.getElementById('statNew').textContent = totalNew;
+      document.getElementById('statIssue').textContent = totalIssue;
+
+      const dl = document.getElementById('stockSNList');
+      if (dl) {
+        dl.innerHTML = state.stock
+          .map(x => `<option value="${x.sn}">${x.merk} • ${x.area}</option>`)
+          .join('');
+      }
+    }
+
+    function renderCableStockSelect() {
+      const sel = document.getElementById('cableOutStockId');
+      const available = state.cableStock.filter(x => Number(x.qty) > 0);
+      if (!available.length) {
+        sel.innerHTML = `<option value="">Stok kabel kosong</option>`;
+        return;
+      }
+      sel.innerHTML = available.map(x =>
+        `<option value="${x.id}">${x.cableName} • Qty: ${x.qty} • ${x.area} (${x.po || '-'})</option>`
+      ).join('');
+    }
+
+    function renderCableStockTable() {
+      const q = (document.getElementById('searchCable')?.value || '').trim().toLowerCase();
+      const filtered = state.cableStock.filter(item => {
+        if (!q) return true;
+        return [item.date, item.cableName, item.area, item.po, item.receiver, item.sender]
+          .join(' ').toLowerCase().includes(q);
+      });
+      const tbody = document.getElementById('cableStockBody');
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada stok Material Cable.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(item => {
+        const imgSrc = item.photoUrl || 'https://placehold.co/80x80/e2e8f0/475569?text=CBL';
+        return `
+          <tr class="hover:bg-slate-50/80">
+            <td class="py-2.5 px-3">
+              <img src="${imgSrc}" onerror="this.src='https://placehold.co/80x80/e2e8f0/475569?text=CBL'" alt="Cable" class="w-12 h-12 rounded-lg object-cover border border-slate-200" />
+            </td>
+            <td class="py-2.5 px-3 text-xs text-slate-600 whitespace-nowrap">${item.date || '-'}</td>
+            <td class="py-2.5 px-3 font-semibold text-slate-900">${item.cableName}</td>
+            <td class="py-2.5 px-3 font-bold text-brand-700">${item.qty}</td>
+            <td class="py-2.5 px-3">
+              <div class="font-medium text-slate-800">${item.area}</div>
+              <div class="text-xs text-slate-500">${item.po || '-'}</div>
+            </td>
+            <td class="py-2.5 px-3 text-xs">
+              <div><span class="text-slate-400">Terima:</span> ${item.receiver || '-'}</div>
+              <div><span class="text-slate-400">Kirim:</span> ${item.sender || '-'}</div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderCableOutTable() {
+      const tbody = document.getElementById('cableOutBody');
+      if (!state.cableOutHistory.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">Belum ada riwayat Cable Keluar.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.cableOutHistory.map(row => `
+        <tr class="hover:bg-slate-50/80">
+          <td class="py-2.5 px-3 text-xs text-slate-600 whitespace-nowrap">${row.date || '-'}</td>
+          <td class="py-2.5 px-3 font-semibold text-slate-900">${row.cableName}</td>
+          <td class="py-2.5 px-3 font-bold text-rose-600">-${row.qty}</td>
+          <td class="py-2.5 px-3">
+            <div class="font-medium text-slate-800">${row.area || '-'}</div>
+            <div class="text-xs text-slate-500">${row.po || '-'}</div>
+          </td>
+          <td class="py-2.5 px-3 text-xs">
+            <div><span class="text-slate-400">Terima:</span> ${row.receiver || '-'}</div>
+            <div><span class="text-slate-400">Kirim:</span> ${row.sender || '-'}</div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // Accessories Stock & History Rendering
+    function renderAccStockSelect() {
+      const sel = document.getElementById('accOutStockId');
+      const available = state.accStock.filter(x => Number(x.qty) > 0);
+      if (!available.length) {
+        sel.innerHTML = `<option value="">Stok accessories kosong</option>`;
+        return;
+      }
+      sel.innerHTML = available.map(x =>
+        `<option value="${x.id}">${x.accName} • Qty: ${x.qty} • ${x.area} (${x.po || '-'})</option>`
+      ).join('');
+    }
+
+    function renderAccStockTable() {
+      const q = (document.getElementById('searchAcc')?.value || '').trim().toLowerCase();
+      const filtered = state.accStock.filter(item => {
+        if (!q) return true;
+        return [item.date, item.accName, item.area, item.po, item.receiver, item.sender, item.notes]
+          .join(' ').toLowerCase().includes(q);
+      });
+      const tbody = document.getElementById('accStockBody');
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada stok Material Accessories.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(item => {
+        const imgSrc = item.photoUrl || 'https://placehold.co/80x80/e2e8f0/475569?text=ACC';
+        return `
+          <tr class="hover:bg-slate-50/80">
+            <td class="py-2.5 px-3">
+              <img src="${imgSrc}" onerror="this.src='https://placehold.co/80x80/e2e8f0/475569?text=ACC'" alt="Accessories" class="w-12 h-12 rounded-lg object-cover border border-slate-200" />
+            </td>
+            <td class="py-2.5 px-3 text-xs text-slate-600 whitespace-nowrap">${item.date || '-'}</td>
+            <td class="py-2.5 px-3 font-semibold text-slate-900">${item.accName}</td>
+            <td class="py-2.5 px-3 font-bold text-brand-700">${item.qty}</td>
+            <td class="py-2.5 px-3">
+              <div class="font-medium text-slate-800">${item.area}</div>
+              <div class="text-xs text-slate-500">${item.po || '-'}</div>
+            </td>
+            <td class="py-2.5 px-3 text-xs">
+              <div><span class="text-slate-400">Terima:</span> ${item.receiver || '-'}</div>
+              <div><span class="text-slate-400">Kirim:</span> ${item.sender || '-'}</div>
+            </td>
+            <td class="py-2.5 px-3 text-xs text-slate-600">${item.notes || '-'}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderAccOutTable() {
+      const tbody = document.getElementById('accOutBody');
+      if (!state.accOutHistory.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada riwayat Accessories Keluar.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.accOutHistory.map(row => `
+        <tr class="hover:bg-slate-50/80">
+          <td class="py-2.5 px-3 text-xs text-slate-600 whitespace-nowrap">${row.date || '-'}</td>
+          <td class="py-2.5 px-3 font-semibold text-slate-900">${row.accName}</td>
+          <td class="py-2.5 px-3 font-bold text-rose-600">-${row.qty}</td>
+          <td class="py-2.5 px-3">
+            <div class="font-medium text-slate-800">${row.area || '-'}</div>
+            <div class="text-xs text-slate-500">${row.po || '-'}</div>
+          </td>
+          <td class="py-2.5 px-3 text-xs">
+            <div><span class="text-slate-400">Terima:</span> ${row.receiver || '-'}</div>
+            <div><span class="text-slate-400">Kirim:</span> ${row.sender || '-'}</div>
+          </td>
+          <td class="py-2.5 px-3 text-xs text-slate-600">${row.notes || '-'}</td>
+        </tr>
+      `).join('');
+    }
+
+    // Tiang Stock & History Rendering
+    function renderTiangStockSelect() {
+      const sel = document.getElementById('tiangOutStockId');
+      const available = state.tiangStock.filter(x => Number(x.qty) > 0);
+      if (!available.length) {
+        sel.innerHTML = `<option value="">Stok tiang kosong</option>`;
+        return;
+      }
+      sel.innerHTML = available.map(x =>
+        `<option value="${x.id}">${x.model} • Qty: ${x.qty} • ${x.area} (${x.po || '-'})</option>`
+      ).join('');
+    }
+
+    function renderTiangStockTable() {
+      const q = (document.getElementById('searchTiang')?.value || '').trim().toLowerCase();
+      const filtered = state.tiangStock.filter(item => {
+        if (!q) return true;
+        return [item.date, item.model, item.area, item.po, item.receiver, item.sender, item.notes]
+          .join(' ').toLowerCase().includes(q);
+      });
+      const tbody = document.getElementById('tiangStockBody');
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada stok Material Tiang.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(item => {
+        const imgSrc = item.photoUrl || 'https://placehold.co/80x80/e2e8f0/475569?text=TIANG';
+        return `
+          <tr class="hover:bg-slate-50/80">
+            <td class="py-2.5 px-3">
+              <img src="${imgSrc}" onerror="this.src='https://placehold.co/80x80/e2e8f0/475569?text=TIANG'" alt="Tiang" class="w-12 h-12 rounded-lg object-cover border border-slate-200" />
+            </td>
+            <td class="py-2.5 px-3 text-xs text-slate-600 whitespace-nowrap">${item.date || '-'}</td>
+            <td class="py-2.5 px-3 font-semibold text-slate-900">${item.model}</td>
+            <td class="py-2.5 px-3 font-bold text-brand-700">${item.qty}</td>
+            <td class="py-2.5 px-3">
+              <div class="font-medium text-slate-800">${item.area}</div>
+              <div class="text-xs text-slate-500">${item.po || '-'}</div>
+            </td>
+            <td class="py-2.5 px-3 text-xs">
+              <div><span class="text-slate-400">Terima:</span> ${item.receiver || '-'}</div>
+              <div><span class="text-slate-400">Kirim:</span> ${item.sender || '-'}</div>
+            </td>
+            <td class="py-2.5 px-3 text-xs text-slate-600">${item.notes || '-'}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderTiangOutTable() {
+      const tbody = document.getElementById('tiangOutBody');
+      if (!state.tiangOutHistory.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada riwayat Tiang Keluar.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.tiangOutHistory.map(row => `
+        <tr class="hover:bg-slate-50/80">
+          <td class="py-2.5 px-3 text-xs text-slate-600 whitespace-nowrap">${row.date || '-'}</td>
+          <td class="py-2.5 px-3 font-semibold text-slate-900">${row.model}</td>
+          <td class="py-2.5 px-3 font-bold text-rose-600">-${row.qty}</td>
+          <td class="py-2.5 px-3">
+            <div class="font-medium text-slate-800">${row.area || '-'}</div>
+            <div class="text-xs text-slate-500">${row.po || '-'}</div>
+          </td>
+          <td class="py-2.5 px-3 text-xs">
+            <div><span class="text-slate-400">Terima:</span> ${row.receiver || '-'}</div>
+            <div><span class="text-slate-400">Kirim:</span> ${row.sender || '-'}</div>
+          </td>
+          <td class="py-2.5 px-3 text-xs text-slate-600">${row.notes || '-'}</td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('btnClearCablePhoto').addEventListener('click', () => {
+      currentCablePhoto = '';
+      document.getElementById('cablePhotoInput').value = '';
+      document.getElementById('cablePhotoPreviewWrap').classList.add('hidden');
+      document.getElementById('btnClearCablePhoto').classList.add('hidden');
+    });
+
+    // Submit Cable Masuk
+    document.getElementById('formCableMasuk').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const poSelect = document.getElementById('cablePO').value;
+      const po = poSelect === 'ISI MANUAL' ? document.getElementById('cablePOManual').value.trim() : poSelect;
+      const cableNameSelect = document.getElementById('cableName').value;
+      const cableName = cableNameSelect === 'MANUAL'
+        ? document.getElementById('cableNameManual').value.trim()
+        : cableNameSelect;
+      const record = {
+        id: 'CBL-' + Date.now(),
+        date: document.getElementById('cableDate').value,
+        cableName: cableName || 'Manual',
+        qty: Number(document.getElementById('cableQty').value),
+        area: document.getElementById('cableArea').value,
+        po,
+        receiver: document.getElementById('cableReceiver').value.trim(),
+        sender: document.getElementById('cableSender').value.trim(),
+        photoBase64: currentCablePhoto,
+        photoUrl: currentCablePhoto
+      };
+      state.cableStock.unshift(record);
+      saveLocalState();
+      renderAll();
+
+      const apiRes = await callApi({ action: 'addCableStock', record });
+      if (apiRes && apiRes.photoUrl) {
+        record.photoUrl = apiRes.photoUrl;
+        record.photoBase64 = '';
+        saveLocalState();
+        renderCableStockTable();
+      } else if (getApiUrl()) {
+        await syncAll();
+      }
+
+      document.getElementById('formCableMasuk').reset();
+      document.getElementById('btnClearCablePhoto').click();
+      setDefaultCableDates();
+      populateCablePOSelect();
+      toggleCableNameManual();
+      showToast(`Cable Masuk (${record.cableName}) berhasil disimpan.`, 'success');
+    });
+
+    // Submit Cable Keluar (otomatis mengurangi stok)
+    document.getElementById('formCableKeluar').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const stockId = document.getElementById('cableOutStockId').value;
+      const qtyOut = Number(document.getElementById('cableOutQty').value);
+      const item = state.cableStock.find(x => x.id === stockId);
+      if (!item) {
+        showToast('Pilih stok kabel yang tersedia.', 'error');
+        return;
+      }
+      if (qtyOut <= 0 || qtyOut > Number(item.qty)) {
+        showToast(`Quantity keluar melebihi stok tersedia (${item.qty}).`, 'error');
+        return;
+      }
+
+      item.qty = Number(item.qty) - qtyOut;
+      const outRecord = {
+        id: 'CBLO-' + Date.now(),
+        stockId: item.id,
+        date: document.getElementById('cableOutDate').value,
+        cableName: item.cableName,
+        qty: qtyOut,
+        remainingQty: item.qty,
+        area: item.area,
+        po: item.po,
+        receiver: document.getElementById('cableOutReceiver').value.trim(),
+        sender: document.getElementById('cableOutSender').value.trim()
+      };
+
+      state.cableOutHistory.unshift(outRecord);
+      saveLocalState();
+      renderAll();
+
+      await callApi({ action: 'moveCableOut', stockId: item.id, remainingQty: item.qty, outRecord });
+
+      document.getElementById('formCableKeluar').reset();
+      setDefaultCableDates();
+      showToast(`Cable Keluar (${item.cableName} -${qtyOut}) diproses. Sisa stok: ${item.qty}.`, 'success');
+    });
+
+    function setDefaultCableDates() {
+      const today = new Date().toISOString().slice(0, 10);
+      document.getElementById('cableDate').value = today;
+      document.getElementById('cableOutDate').value = today;
+      document.getElementById('accDate').value = today;
+      document.getElementById('accOutDate').value = today;
+      document.getElementById('tiangDate').value = today;
+      document.getElementById('tiangOutDate').value = today;
+    }
+
+    // Accessories sub-menu toggle
+    document.querySelectorAll('.acc-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.accMode;
+        document.querySelectorAll('.acc-mode-btn').forEach(b => {
+          b.className = 'acc-mode-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900';
+        });
+        btn.className = 'acc-mode-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-brand-700 shadow-sm';
+        document.getElementById('formAccMasuk').classList.toggle('hidden', mode !== 'masuk');
+        document.getElementById('formAccKeluar').classList.toggle('hidden', mode !== 'keluar');
+      });
+    });
+
+    document.getElementById('accArea').addEventListener('change', populateAccPOSelect);
+    document.getElementById('accPO').addEventListener('change', toggleAccPOManual);
+    document.getElementById('accName').addEventListener('change', toggleAccClosureType);
+    document.getElementById('searchAcc').addEventListener('input', renderAccStockTable);
+
+    document.getElementById('accPhotoInput').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        currentAccPhoto = await compressImage(file);
+        document.getElementById('accPhotoPreview').src = currentAccPhoto;
+        document.getElementById('accPhotoPreviewWrap').classList.remove('hidden');
+        document.getElementById('btnClearAccPhoto').classList.remove('hidden');
+      } catch {
+        showToast('Gagal memuat foto dokumentasi accessories.', 'error');
+      }
+    });
+
+    document.getElementById('btnClearAccPhoto').addEventListener('click', () => {
+      currentAccPhoto = '';
+      document.getElementById('accPhotoInput').value = '';
+      document.getElementById('accPhotoPreviewWrap').classList.add('hidden');
+      document.getElementById('btnClearAccPhoto').classList.add('hidden');
+    });
+
+    // Submit Accessories Masuk
+    document.getElementById('formAccMasuk').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const poSelect = document.getElementById('accPO').value;
+      const po = poSelect === 'ISI MANUAL' ? document.getElementById('accPOManual').value.trim() : poSelect;
+      const accSelect = document.getElementById('accName').value;
+      const accName = accSelect === 'CLOSURE' ? document.getElementById('accClosureType').value : accSelect;
+
+      const record = {
+        id: 'ACC-' + Date.now(),
+        date: document.getElementById('accDate').value,
+        accName,
+        qty: Number(document.getElementById('accQty').value),
+        area: document.getElementById('accArea').value,
+        po,
+        receiver: document.getElementById('accReceiver').value.trim(),
+        sender: document.getElementById('accSender').value.trim(),
+        notes: document.getElementById('accNotes').value.trim(),
+        photoBase64: currentAccPhoto,
+        photoUrl: currentAccPhoto
+      };
+
+      state.accStock.unshift(record);
+      saveLocalState();
+      renderAll();
+
+      const apiRes = await callApi({ action: 'addAccStock', record });
+      if (apiRes && apiRes.photoUrl) {
+        record.photoUrl = apiRes.photoUrl;
+        record.photoBase64 = '';
+        saveLocalState();
+        renderAccStockTable();
+      } else if (getApiUrl()) {
+        await syncAll();
+      }
+
+      document.getElementById('formAccMasuk').reset();
+      document.getElementById('btnClearAccPhoto').click();
+      setDefaultCableDates();
+      populateAccPOSelect();
+      toggleAccClosureType();
+      showToast(`Accessories Masuk (${record.accName}) berhasil disimpan.`, 'success');
+    });
+
+    // Submit Accessories Keluar (otomatis mengurangi stok)
+    document.getElementById('formAccKeluar').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const stockId = document.getElementById('accOutStockId').value;
+      const qtyOut = Number(document.getElementById('accOutQty').value);
+      const item = state.accStock.find(x => x.id === stockId);
+      if (!item) {
+        showToast('Pilih stok accessories yang tersedia.', 'error');
+        return;
+      }
+      if (qtyOut <= 0 || qtyOut > Number(item.qty)) {
+        showToast(`Quantity keluar melebihi stok tersedia (${item.qty}).`, 'error');
+        return;
+      }
+
+      item.qty = Number(item.qty) - qtyOut;
+      const outRecord = {
+        id: 'ACCO-' + Date.now(),
+        stockId: item.id,
+        date: document.getElementById('accOutDate').value,
+        accName: item.accName,
+        qty: qtyOut,
+        remainingQty: item.qty,
+        area: item.area,
+        po: item.po,
+        receiver: document.getElementById('accOutReceiver').value.trim(),
+        sender: document.getElementById('accOutSender').value.trim(),
+        notes: document.getElementById('accOutNotes').value.trim()
+      };
+
+      state.accOutHistory.unshift(outRecord);
+      saveLocalState();
+      renderAll();
+
+      await callApi({ action: 'moveAccOut', stockId: item.id, remainingQty: item.qty, outRecord });
+
+      document.getElementById('formAccKeluar').reset();
+      setDefaultCableDates();
+      showToast(`Accessories Keluar (${item.accName} -${qtyOut}) diproses. Sisa stok: ${item.qty}.`, 'success');
+    });
+
+    // Tiang sub-menu toggle
+    document.querySelectorAll('.tiang-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.tiangMode;
+        document.querySelectorAll('.tiang-mode-btn').forEach(b => {
+          b.className = 'tiang-mode-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900';
+        });
+        btn.className = 'tiang-mode-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-brand-700 shadow-sm';
+        document.getElementById('formTiangMasuk').classList.toggle('hidden', mode !== 'masuk');
+        document.getElementById('formTiangKeluar').classList.toggle('hidden', mode !== 'keluar');
+      });
+    });
+
+    document.getElementById('tiangArea').addEventListener('change', populateTiangPOSelect);
+    document.getElementById('tiangPO').addEventListener('change', toggleTiangPOManual);
+    document.getElementById('searchTiang').addEventListener('input', renderTiangStockTable);
+
+    document.getElementById('tiangPhotoInput').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        currentTiangPhoto = await compressImage(file);
+        document.getElementById('tiangPhotoPreview').src = currentTiangPhoto;
+        document.getElementById('tiangPhotoPreviewWrap').classList.remove('hidden');
+        document.getElementById('btnClearTiangPhoto').classList.remove('hidden');
+      } catch {
+        showToast('Gagal memuat foto dokumentasi tiang.', 'error');
+      }
+    });
+
+    document.getElementById('btnClearTiangPhoto').addEventListener('click', () => {
+      currentTiangPhoto = '';
+      document.getElementById('tiangPhotoInput').value = '';
+      document.getElementById('tiangPhotoPreviewWrap').classList.add('hidden');
+      document.getElementById('btnClearTiangPhoto').classList.add('hidden');
+    });
+
+    // Submit Tiang Masuk
+    document.getElementById('formTiangMasuk').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const poSelect = document.getElementById('tiangPO').value;
+      const po = poSelect === 'ISI MANUAL' ? document.getElementById('tiangPOManual').value.trim() : poSelect;
+      const model = document.getElementById('tiangModel').value;
+
+      const record = {
+        id: 'TNG-' + Date.now(),
+        date: document.getElementById('tiangDate').value,
+        model,
+        qty: Number(document.getElementById('tiangQty').value),
+        area: document.getElementById('tiangArea').value,
+        po,
+        receiver: document.getElementById('tiangReceiver').value.trim(),
+        sender: document.getElementById('tiangSender').value.trim(),
+        notes: document.getElementById('tiangNotes').value.trim(),
+        photoBase64: currentTiangPhoto,
+        photoUrl: currentTiangPhoto
+      };
+
+      state.tiangStock.unshift(record);
+      saveLocalState();
+      renderAll();
+
+      const apiRes = await callApi({ action: 'addTiangStock', record });
+      if (apiRes && apiRes.photoUrl) {
+        record.photoUrl = apiRes.photoUrl;
+        record.photoBase64 = '';
+        saveLocalState();
+        renderTiangStockTable();
+      } else if (getApiUrl()) {
+        await syncAll();
+      }
+
+      document.getElementById('formTiangMasuk').reset();
+      document.getElementById('btnClearTiangPhoto').click();
+      setDefaultCableDates();
+      populateTiangPOSelect();
+      showToast(`Tiang Masuk (${record.model}) berhasil disimpan.`, 'success');
+    });
+
+    // Submit Tiang Keluar (otomatis mengurangi stok)
+    document.getElementById('formTiangKeluar').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const stockId = document.getElementById('tiangOutStockId').value;
+      const qtyOut = Number(document.getElementById('tiangOutQty').value);
+      const item = state.tiangStock.find(x => x.id === stockId);
+      if (!item) {
+        showToast('Pilih stok tiang yang tersedia.', 'error');
+        return;
+      }
+      if (qtyOut <= 0 || qtyOut > Number(item.qty)) {
+        showToast(`Quantity keluar melebihi stok tersedia (${item.qty}).`, 'error');
+        return;
+      }
+
+      item.qty = Number(item.qty) - qtyOut;
+      const outRecord = {
+        id: 'TNGO-' + Date.now(),
+        stockId: item.id,
+        date: document.getElementById('tiangOutDate').value,
+        model: item.model,
+        qty: qtyOut,
+        remainingQty: item.qty,
+        area: item.area,
+        po: item.po,
+        receiver: document.getElementById('tiangOutReceiver').value.trim(),
+        sender: document.getElementById('tiangOutSender').value.trim(),
+        notes: document.getElementById('tiangOutNotes').value.trim()
+      };
+
+      state.tiangOutHistory.unshift(outRecord);
+      saveLocalState();
+      renderAll();
+
+      await callApi({ action: 'moveTiangOut', stockId: item.id, remainingQty: item.qty, outRecord });
+
+      document.getElementById('formTiangKeluar').reset();
+      setDefaultCableDates();
+      showToast(`Tiang Keluar (${item.model} -${qtyOut}) diproses. Sisa stok: ${item.qty}.`, 'success');
+    });
+
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.className = 'tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition';
+        });
+        btn.className = 'tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-brand-600 text-brand-700 whitespace-nowrap transition';
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById('panel-' + tab).classList.remove('hidden');
+      });
+    });
+
+    // Merk manual toggle
+    document.getElementById('masukMerk').addEventListener('change', (e) => {
+      const manual = document.getElementById('masukMerkManual');
+      const isManual = e.target.value === 'MANUAL';
+      manual.classList.toggle('hidden', !isManual);
+      manual.required = isManual;
+    });
+
+    // Kosongkan customer
+    document.getElementById('btnCustEmpty').addEventListener('click', () => {
+      document.getElementById('masukCustName').value = '';
+      document.getElementById('masukCustId').value = '';
+    });
+
+    // Area & PO events
+    document.getElementById('masukArea').addEventListener('change', populatePOSelect);
+    document.getElementById('masukPO').addEventListener('change', togglePOManual);
+
+    // Photo masuk
+    document.getElementById('masukPhotoInput').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        currentMasukPhoto = await compressImage(file);
+        document.getElementById('masukPhotoPreview').src = currentMasukPhoto;
+        document.getElementById('masukPhotoPreviewWrap').classList.remove('hidden');
+        document.getElementById('btnClearMasukPhoto').classList.remove('hidden');
+      } catch {
+        showToast('Gagal memuat foto perangkat.', 'error');
+      }
+    });
+
+    document.getElementById('btnClearMasukPhoto').addEventListener('click', () => {
+      currentMasukPhoto = '';
+      document.getElementById('masukPhotoInput').value = '';
+      document.getElementById('masukPhotoPreviewWrap').classList.add('hidden');
+      document.getElementById('btnClearMasukPhoto').classList.add('hidden');
+    });
+
+    // Barcode Camera Scanner
+    async function openScanner(targetId) {
+      activeScanTargetId = targetId;
+      const modal = document.getElementById('scannerModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      if (!window.Html5Qrcode) {
+        showToast('Library scanner tidak tersedia.', 'error');
+        return;
+      }
+      html5QrScanner = new Html5Qrcode('qrReader');
+      try {
+        await html5QrScanner.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 250, height: 120 } },
+          (decodedText) => {
+            const target = document.getElementById(activeScanTargetId);
+            if (target) {
+              target.value = decodedText.trim().toUpperCase();
+              target.dispatchEvent(new Event('input'));
+            }
+            showToast('Barcode SN terdeteksi: ' + decodedText, 'success');
+            closeScanner();
+          },
+          () => {}
+        );
+      } catch (err) {
+        showToast('Kamera tidak diizinkan atau tidak tersedia. Gunakan App Scanner / ketik manual.', 'error');
+      }
+    }
+
+    async function closeScanner() {
+      const modal = document.getElementById('scannerModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      if (html5QrScanner) {
+        try {
+          await html5QrScanner.stop();
+          await html5QrScanner.clear();
+        } catch {}
+        html5QrScanner = null;
+      }
+    }
+
+    document.querySelectorAll('.btn-scan').forEach(btn => {
+      btn.addEventListener('click', () => openScanner(btn.dataset.scanTarget));
+    });
+    document.getElementById('closeScannerModal').addEventListener('click', closeScanner);
+
+    // Scan dari file / App Scanner
+    document.querySelectorAll('[data-file-scan]').forEach(input => {
+      input.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file || !window.Html5Qrcode) return;
+        const tempScanner = new Html5Qrcode('qrReader');
+        try {
+          const decoded = await tempScanner.scanFile(file, true);
+          const target = document.getElementById(input.dataset.fileScan);
+          if (target) {
+            target.value = decoded.trim().toUpperCase();
+            target.dispatchEvent(new Event('input'));
+          }
+          showToast('SN terbaca dari gambar: ' + decoded, 'success');
+        } catch {
+          showToast('Barcode tidak terbaca pada foto. Silakan ketik SN manual.', 'error');
+        } finally {
+          try { await tempScanner.clear(); } catch {}
+          input.value = '';
+        }
+      });
+    });
+
+    // Submit ONT Masuk
+    document.getElementById('formMasuk').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const sn = document.getElementById('masukSN').value.trim().toUpperCase();
+      if (!sn) return;
+
+      // Deteksi duplikasi SN yang sudah ada di stok
+      const existing = state.stock.find(x => x.sn.toUpperCase() === sn);
+      if (existing) {
+        showToast(`SN ${sn} sudah terdeteksi di stok (${existing.merk} • ${existing.area}). Edit di tab Stok & Pencarian.`, 'error');
+        return;
+      }
+
+      const merkSelect = document.getElementById('masukMerk').value;
+      const merk = merkSelect === 'MANUAL' ? document.getElementById('masukMerkManual').value.trim() : merkSelect;
+      const poSelect = document.getElementById('masukPO').value;
+      const po = poSelect === 'ISI MANUAL' ? document.getElementById('masukPOManual').value.trim() : poSelect;
+
+      const record = {
+        id: 'ONT-' + Date.now(),
+        timestamp: new Date().toLocaleString('id-ID'),
+        merk: merk || 'Manual',
+        sn,
+        status: document.getElementById('masukStatus').value,
+        customerName: document.getElementById('masukCustName').value.trim(),
+        customerId: document.getElementById('masukCustId').value.trim(),
+        area: document.getElementById('masukArea').value,
+        po,
+        photoBase64: currentMasukPhoto,
+        photoUrl: currentMasukPhoto
+      };
+
+      state.stock.unshift(record);
+      saveLocalState();
+      renderAll();
+
+      const apiRes = await callApi({ action: 'addStock', record });
+      if (apiRes && apiRes.photoUrl) {
+        record.photoUrl = apiRes.photoUrl;
+        record.photoBase64 = '';
+        saveLocalState();
+        renderStockTable();
+      } else if (getApiUrl()) {
+        await syncAll();
+      }
+
+      document.getElementById('formMasuk').reset();
+      document.getElementById('btnClearMasukPhoto').click();
+      populatePOSelect();
+      showToast(`ONT Masuk (${sn}) berhasil disimpan.`, 'success');
+    });
+
+    // Preview ONT Keluar saat SN diketik/dipilih
+    document.getElementById('keluarSN').addEventListener('input', (e) => {
+      const sn = e.target.value.trim().toUpperCase();
+      const found = state.stock.find(x => x.sn.toUpperCase() === sn);
+      const wrap = document.getElementById('keluarPreview');
+      if (!found) {
+        wrap.classList.add('hidden');
+        return;
+      }
+      wrap.classList.remove('hidden');
+      document.getElementById('keluarPreviewImg').src = found.photoUrl || 'https://placehold.co/80x80/e2e8f0/475569?text=ONT';
+      document.getElementById('keluarPreviewTitle').textContent = `${found.merk} • SN: ${found.sn}`;
+      document.getElementById('keluarPreviewMeta').textContent = `Status: ${found.status} | Area: ${found.area} | PO: ${found.po || '-'}`;
+    });
+
+    // Submit ONT Keluar (otomatis mengurangi stok ONT Masuk)
+    document.getElementById('formKeluar').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const sn = document.getElementById('keluarSN').value.trim().toUpperCase();
+      const idx = state.stock.findIndex(x => x.sn.toUpperCase() === sn);
+      if (idx === -1) {
+        showToast(`Nomor SN ${sn} tidak ditemukan di stok ONT Masuk.`, 'error');
+        return;
+      }
+
+      const removed = state.stock[idx];
+      state.stock.splice(idx, 1);
+
+      const outRecord = {
+        id: 'OUT-' + Date.now(),
+        timestamp: new Date().toLocaleString('id-ID'),
+        sn: removed.sn,
+        merk: removed.merk,
+        destination: document.getElementById('keluarTujuan').value.trim(),
+        customerName: document.getElementById('keluarCustName').value.trim() || removed.customerName,
+        customerId: document.getElementById('keluarCustId').value.trim() || removed.customerId,
+        notes: document.getElementById('keluarCatatan').value.trim()
+      };
+
+      state.outHistory.unshift(outRecord);
+      saveLocalState();
+      renderAll();
+
+      await callApi({ action: 'moveOut', sn: removed.sn, outRecord });
+
+      document.getElementById('formKeluar').reset();
+      document.getElementById('keluarPreview').classList.add('hidden');
+      showToast(`ONT ${sn} keluar & stok otomatis berkurang.`, 'success');
+    });
+
+    // Edit Modal
+    window.openEditModal = function(id) {
+      const item = state.stock.find(x => x.id === id);
+      if (!item) return;
+      document.getElementById('editId').value = item.id;
+      document.getElementById('editSN').value = item.sn;
+      document.getElementById('editMerk').value = item.merk;
+      document.getElementById('editStatus').value = item.status;
+      document.getElementById('editArea').value = item.area;
+      document.getElementById('editCustName').value = item.customerName || '';
+      document.getElementById('editCustId').value = item.customerId || '';
+      document.getElementById('editPO').value = item.po || '';
+      const modal = document.getElementById('editModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    function closeEditModal() {
+      const modal = document.getElementById('editModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('closeEditModal').addEventListener('click', closeEditModal);
+    document.getElementById('cancelEdit').addEventListener('click', closeEditModal);
+
+    document.getElementById('formEdit').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('editId').value;
+      const item = state.stock.find(x => x.id === id);
+      if (!item) return;
+
+      item.sn = document.getElementById('editSN').value.trim().toUpperCase();
+      item.merk = document.getElementById('editMerk').value.trim();
+      item.status = document.getElementById('editStatus').value;
+      item.area = document.getElementById('editArea').value;
+      item.customerName = document.getElementById('editCustName').value.trim();
+      item.customerId = document.getElementById('editCustId').value.trim();
+      item.po = document.getElementById('editPO').value.trim();
+
+      saveLocalState();
+      renderAll();
+      closeEditModal();
+      await callApi({ action: 'updateStock', record: item });
+      showToast('Data ONT berhasil diperbarui.', 'success');
+    });
+
+    document.getElementById('btnDeleteStock').addEventListener('click', async () => {
+      const id = document.getElementById('editId').value;
+      const idx = state.stock.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const sn = state.stock[idx].sn;
+      state.stock.splice(idx, 1);
+      saveLocalState();
+      renderAll();
+      closeEditModal();
+      await callApi({ action: 'deleteStock', id, sn });
+      showToast(`Data ONT ${sn} dihapus.`, 'info');
+    });
+
+    // Search & Filters
+    document.getElementById('searchStock').addEventListener('input', renderStockTable);
+    document.getElementById('filterStatus').addEventListener('change', renderStockTable);
+    document.getElementById('filterArea').addEventListener('change', renderStockTable);
+
+    // Settings Modal
+    document.getElementById('btnSettings').addEventListener('click', () => {
+      document.getElementById('apiUrlInput').value = getApiUrl();
+      applyAppLogo();
+      const modal = document.getElementById('settingsModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    });
+
+    document.getElementById('logoUploadInput').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const compressedLogo = await compressImage(file, 256, 0.85);
+        localStorage.setItem(LOGO_KEY, compressedLogo);
+        applyAppLogo();
+        showToast('Logo aplikasi diperbarui.', 'success');
+      } catch {
+        showToast('Gagal memuat gambar logo.', 'error');
+      }
+    });
+
+    document.getElementById('btnResetLogo').addEventListener('click', () => {
+      localStorage.removeItem(LOGO_KEY);
+      document.getElementById('logoUploadInput').value = '';
+      applyAppLogo();
+      showToast('Logo direset ke default DMC.', 'info');
+    });
+    document.getElementById('closeSettingsModal').addEventListener('click', () => {
+      const modal = document.getElementById('settingsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    });
+    document.getElementById('btnSaveApi').addEventListener('click', async () => {
+      const val = document.getElementById('apiUrlInput').value.trim();
+      localStorage.setItem(API_KEY, val);
+      document.getElementById('settingsModal').classList.add('hidden');
+      document.getElementById('settingsModal').classList.remove('flex');
+      await syncAll();
+      showToast('Pengaturan API disimpan.', 'success');
+    });
+    document.getElementById('btnClearApi').addEventListener('click', () => {
+      localStorage.removeItem(API_KEY);
+      document.getElementById('apiUrlInput').value = '';
+      document.getElementById('settingsModal').classList.add('hidden');
+      document.getElementById('settingsModal').classList.remove('flex');
+      updateConnectionBadge();
+      showToast('Kembali ke mode penyimpanan lokal.', 'info');
+    });
+
+    document.getElementById('toastClose').addEventListener('click', () => {
+      document.getElementById('toast').classList.add('hidden');
+    });
+
+    // Init
+    applyAppLogo();
+    setDefaultCableDates();
+    populatePOSelect();
+    populateCablePOSelect();
+    toggleCableNameManual();
+    populateAccPOSelect();
+    toggleAccClosureType();
+    populateTiangPOSelect();
+    loadLocalState();
+    syncAll();
+  </script>
+</body>
+</html>

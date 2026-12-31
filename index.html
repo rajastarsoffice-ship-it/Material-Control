@@ -350,7 +350,8 @@
               <th class="py-3 px-3">Merk</th>
               <th class="py-3 px-3">Tujuan / Teknisi</th>
               <th class="py-3 px-3">Customer</th>
-              <th class="py-3 px-3 rounded-tr-xl">Catatan</th>
+              <th class="py-3 px-3">Catatan</th>
+              <th class="py-3 px-3 text-right rounded-tr-xl">Aksi</th>
             </tr>
           </thead>
           <tbody id="outTableBody" class="divide-y divide-slate-100"></tbody>
@@ -521,14 +522,15 @@
                 <th class="py-3 px-3">Tanggal</th>
                 <th class="py-3 px-3">Cable Name</th>
                 <th class="py-3 px-3">Qty</th>
-                <th class="py-3 px-3">Area &amp; PO</th>
-                <th class="py-3 px-3 rounded-tr-xl">Penerima / Pengirim</th>
-              </tr>
-            </thead>
-            <tbody id="cableStockBody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
+              <th class="py-3 px-3">Area &amp; PO</th>
+              <th class="py-3 px-3">Penerima / Pengirim</th>
+              <th class="py-3 px-3 text-right rounded-tr-xl">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="cableStockBody" class="divide-y divide-slate-100"></tbody>
+        </table>
       </div>
+    </div>
 
       <!-- Tabel Riwayat Cable Keluar -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
@@ -541,7 +543,8 @@
                 <th class="py-3 px-3">Cable Name</th>
                 <th class="py-3 px-3">Qty Keluar</th>
                 <th class="py-3 px-3">Area &amp; PO</th>
-                <th class="py-3 px-3 rounded-tr-xl">Penerima / Pengirim</th>
+                <th class="py-3 px-3">Penerima / Pengirim</th>
+                <th class="py-3 px-3 text-right rounded-tr-xl">Aksi</th>
               </tr>
             </thead>
             <tbody id="cableOutBody" class="divide-y divide-slate-100"></tbody>
@@ -733,13 +736,14 @@
                 <th class="py-3 px-3">Qty</th>
                 <th class="py-3 px-3">Area &amp; PO</th>
                 <th class="py-3 px-3">Penerima / Pengirim</th>
-                <th class="py-3 px-3 rounded-tr-xl">Keterangan</th>
-              </tr>
-            </thead>
-            <tbody id="accStockBody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
+              <th class="py-3 px-3">Keterangan</th>
+              <th class="py-3 px-3 text-right rounded-tr-xl">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="accStockBody" class="divide-y divide-slate-100"></tbody>
+        </table>
       </div>
+    </div>
 
       <!-- Tabel Riwayat Accessories Keluar -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
@@ -753,7 +757,8 @@
                 <th class="py-3 px-3">Qty Keluar</th>
                 <th class="py-3 px-3">Area &amp; PO</th>
                 <th class="py-3 px-3">Penerima / Pengirim</th>
-                <th class="py-3 px-3 rounded-tr-xl">Keterangan</th>
+                <th class="py-3 px-3">Keterangan</th>
+                <th class="py-3 px-3 text-right rounded-tr-xl">Aksi</th>
               </tr>
             </thead>
             <tbody id="accOutBody" class="divide-y divide-slate-100"></tbody>
@@ -926,13 +931,14 @@
                 <th class="py-3 px-3">Qty</th>
                 <th class="py-3 px-3">Area &amp; PO</th>
                 <th class="py-3 px-3">Penerima / Pengirim</th>
-                <th class="py-3 px-3 rounded-tr-xl">Catatan</th>
-              </tr>
-            </thead>
-            <tbody id="tiangStockBody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
+              <th class="py-3 px-3">Catatan</th>
+              <th class="py-3 px-3 text-right rounded-tr-xl">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tiangStockBody" class="divide-y divide-slate-100"></tbody>
+        </table>
       </div>
+    </div>
 
       <!-- Tabel Riwayat Tiang Keluar -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
@@ -946,7 +952,8 @@
                 <th class="py-3 px-3">Qty Keluar</th>
                 <th class="py-3 px-3">Area &amp; PO</th>
                 <th class="py-3 px-3">Penerima / Pengirim</th>
-                <th class="py-3 px-3 rounded-tr-xl">Catatan</th>
+                <th class="py-3 px-3">Catatan</th>
+                <th class="py-3 px-3 text-right rounded-tr-xl">Aksi</th>
               </tr>
             </thead>
             <tbody id="tiangOutBody" class="divide-y divide-slate-100"></tbody>
@@ -1023,6 +1030,30 @@
           </button>
           <div class="flex gap-2">
             <button type="button" id="cancelEdit" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-medium">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-sm font-semibold">Simpan Perubahan</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Edit Universal (ONT Keluar, Cable Masuk/Keluar, Acc Masuk/Keluar, Tiang Masuk/Keluar) -->
+  <div id="universalEditModal" class="fixed inset-0 z-50 modal-backdrop hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="uniEditTitle" class="font-bold text-slate-900">Edit Data</h3>
+        <button id="closeUniEditModal" type="button" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <form id="formUniEdit" class="space-y-3">
+        <input type="hidden" id="uniEditKind" />
+        <input type="hidden" id="uniEditId" />
+        <div id="uniEditFields" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        <div class="flex items-center justify-between pt-2">
+          <button type="button" id="btnUniDelete" class="px-3.5 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-semibold hover:bg-rose-100">
+            Hapus Data
+          </button>
+          <div class="flex gap-2">
+            <button type="button" id="cancelUniEdit" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-medium">Batal</button>
             <button type="submit" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-sm font-semibold">Simpan Perubahan</button>
           </div>
         </div>
@@ -1408,7 +1439,7 @@
     function renderOutTable() {
       const tbody = document.getElementById('outTableBody');
       if (!state.outHistory.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada riwayat ONT keluar.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada riwayat ONT keluar.</td></tr>`;
         return;
       }
       tbody.innerHTML = state.outHistory.map(row => `
@@ -1422,66 +1453,40 @@
             <div class="text-xs text-slate-500">${row.customerId || ''}</div>
           </td>
           <td class="py-2.5 px-3 text-slate-600">${row.notes || '-'}</td>
+          <td class="py-2.5 px-3 text-right">
+            <button type="button" onclick="openUniversalEdit('ontOut','${row.id}')" class="px-3 py-1.5 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-semibold">
+              Edit
+            </button>
+          </td>
         </tr>
       `).join('');
     }
 
-    function renderAll() {
-      renderStats();
-      renderStockTable();
-      renderOutTable();
-      renderCableStockSelect();
-      renderCableStockTable();
-      renderCableOutTable();
-      renderAccStockSelect();
-      renderAccStockTable();
-      renderAccOutTable();
-      renderTiangStockSelect();
-      renderTiangStockTable();
-      renderTiangOutTable();
-    }
-
-    function renderStats() {
-      const totalStock = state.stock.length;
-      const totalOut = state.outHistory.length;
-      const totalNew = state.stock.filter(x => x.status === 'Baru').length;
-      const totalIssue = state.stock.filter(x => x.status === 'Rusak' || x.status === 'Dismantel').length;
-
-      document.getElementById('statStock').textContent = totalStock;
-      document.getElementById('statOut').textContent = totalOut;
-      document.getElementById('statNew').textContent = totalNew;
-      document.getElementById('statIssue').textContent = totalIssue;
-
-      const dl = document.getElementById('stockSNList');
-      if (dl) {
-        dl.innerHTML = state.stock
-          .map(x => `<option value="${x.sn}">${x.merk} • ${x.area}</option>`)
-          .join('');
-      }
-    }
-
-    function renderCableStockSelect() {
-      const sel = document.getElementById('cableOutStockId');
-      const available = state.cableStock.filter(x => Number(x.qty) > 0);
+    // Accessories Stock & History Rendering
+    function renderAccStockSelect() {
+      const sel = document.getElementById('accOutStockId');
+      const available = state.accStock.filter(x => Number(x.qty) > 0);
       if (!available.length) {
-        sel.innerHTML = `<option value="">Stok kabel kosong</option>`;
+        sel.innerHTML = `<option value="">Stok accessories kosong</option>`;
         return;
       }
       sel.innerHTML = available.map(x =>
-        `<option value="${x.id}">${x.cableName} • Qty: ${x.qty} • ${x.area} (${x.po || '-'})</option>`
+        `<option value="${x.id}">${x.accName} • Qty: ${x.qty} • ${x.area} (${x.po || '-'})</option>`
       ).join('');
     }
 
     function renderCableStockTable() {
-      const q = (document.getElementById('searchCable')?.value || '').trim().toLowerCase();
+      const q = (document.getElementById('searchCable').value || '').trim().toLowerCase();
       const filtered = state.cableStock.filter(item => {
         if (!q) return true;
-        return [item.date, item.cableName, item.area, item.po, item.receiver, item.sender]
-          .join(' ').toLowerCase().includes(q);
+        const hay = [item.date, item.cableName, item.area, item.po, item.receiver, item.sender]
+          .join(' ').toLowerCase();
+        return hay.includes(q);
       });
+
       const tbody = document.getElementById('cableStockBody');
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada stok Material Cable.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada stok Material Cable.</td></tr>`;
         return;
       }
       tbody.innerHTML = filtered.map(item => {
@@ -1502,6 +1507,11 @@
               <div><span class="text-slate-400">Terima:</span> ${item.receiver || '-'}</div>
               <div><span class="text-slate-400">Kirim:</span> ${item.sender || '-'}</div>
             </td>
+            <td class="py-2.5 px-3 text-right">
+              <button type="button" onclick="openUniversalEdit('cableStock','${item.id}')" class="px-3 py-1.5 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-semibold">
+                Edit
+              </button>
+            </td>
           </tr>
         `;
       }).join('');
@@ -1510,7 +1520,7 @@
     function renderCableOutTable() {
       const tbody = document.getElementById('cableOutBody');
       if (!state.cableOutHistory.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">Belum ada riwayat Cable Keluar.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada riwayat Cable Keluar.</td></tr>`;
         return;
       }
       tbody.innerHTML = state.cableOutHistory.map(row => `
@@ -1526,33 +1536,27 @@
             <div><span class="text-slate-400">Terima:</span> ${row.receiver || '-'}</div>
             <div><span class="text-slate-400">Kirim:</span> ${row.sender || '-'}</div>
           </td>
+          <td class="py-2.5 px-3 text-right">
+            <button type="button" onclick="openUniversalEdit('cableOut','${row.id}')" class="px-3 py-1.5 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-semibold">
+              Edit
+            </button>
+          </td>
         </tr>
       `).join('');
     }
 
-    // Accessories Stock & History Rendering
-    function renderAccStockSelect() {
-      const sel = document.getElementById('accOutStockId');
-      const available = state.accStock.filter(x => Number(x.qty) > 0);
-      if (!available.length) {
-        sel.innerHTML = `<option value="">Stok accessories kosong</option>`;
-        return;
-      }
-      sel.innerHTML = available.map(x =>
-        `<option value="${x.id}">${x.accName} • Qty: ${x.qty} • ${x.area} (${x.po || '-'})</option>`
-      ).join('');
-    }
-
     function renderAccStockTable() {
-      const q = (document.getElementById('searchAcc')?.value || '').trim().toLowerCase();
+      const q = (document.getElementById('searchAcc').value || '').trim().toLowerCase();
       const filtered = state.accStock.filter(item => {
         if (!q) return true;
-        return [item.date, item.accName, item.area, item.po, item.receiver, item.sender, item.notes]
-          .join(' ').toLowerCase().includes(q);
+        const hay = [item.date, item.accName, item.area, item.po, item.receiver, item.sender, item.notes]
+          .join(' ').toLowerCase();
+        return hay.includes(q);
       });
+
       const tbody = document.getElementById('accStockBody');
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada stok Material Accessories.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">Belum ada stok Material Accessories.</td></tr>`;
         return;
       }
       tbody.innerHTML = filtered.map(item => {
@@ -1574,6 +1578,11 @@
               <div><span class="text-slate-400">Kirim:</span> ${item.sender || '-'}</div>
             </td>
             <td class="py-2.5 px-3 text-xs text-slate-600">${item.notes || '-'}</td>
+            <td class="py-2.5 px-3 text-right">
+              <button type="button" onclick="openUniversalEdit('accStock','${item.id}')" class="px-3 py-1.5 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-semibold">
+                Edit
+              </button>
+            </td>
           </tr>
         `;
       }).join('');
@@ -1582,7 +1591,7 @@
     function renderAccOutTable() {
       const tbody = document.getElementById('accOutBody');
       if (!state.accOutHistory.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada riwayat Accessories Keluar.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada riwayat Accessories Keluar.</td></tr>`;
         return;
       }
       tbody.innerHTML = state.accOutHistory.map(row => `
@@ -1599,6 +1608,11 @@
             <div><span class="text-slate-400">Kirim:</span> ${row.sender || '-'}</div>
           </td>
           <td class="py-2.5 px-3 text-xs text-slate-600">${row.notes || '-'}</td>
+          <td class="py-2.5 px-3 text-right">
+            <button type="button" onclick="openUniversalEdit('accOut','${row.id}')" class="px-3 py-1.5 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-semibold">
+              Edit
+            </button>
+          </td>
         </tr>
       `).join('');
     }
@@ -1617,15 +1631,17 @@
     }
 
     function renderTiangStockTable() {
-      const q = (document.getElementById('searchTiang')?.value || '').trim().toLowerCase();
+      const q = (document.getElementById('searchTiang').value || '').trim().toLowerCase();
       const filtered = state.tiangStock.filter(item => {
         if (!q) return true;
-        return [item.date, item.model, item.area, item.po, item.receiver, item.sender, item.notes]
-          .join(' ').toLowerCase().includes(q);
+        const hay = [item.date, item.model, item.area, item.po, item.receiver, item.sender, item.notes]
+          .join(' ').toLowerCase();
+        return hay.includes(q);
       });
+
       const tbody = document.getElementById('tiangStockBody');
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada stok Material Tiang.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">Belum ada stok Material Tiang.</td></tr>`;
         return;
       }
       tbody.innerHTML = filtered.map(item => {
@@ -1647,6 +1663,11 @@
               <div><span class="text-slate-400">Kirim:</span> ${item.sender || '-'}</div>
             </td>
             <td class="py-2.5 px-3 text-xs text-slate-600">${item.notes || '-'}</td>
+            <td class="py-2.5 px-3 text-right">
+              <button type="button" onclick="openUniversalEdit('tiangStock','${item.id}')" class="px-3 py-1.5 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-semibold">
+                Edit
+              </button>
+            </td>
           </tr>
         `;
       }).join('');
@@ -1655,7 +1676,7 @@
     function renderTiangOutTable() {
       const tbody = document.getElementById('tiangOutBody');
       if (!state.tiangOutHistory.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada riwayat Tiang Keluar.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada riwayat Tiang Keluar.</td></tr>`;
         return;
       }
       tbody.innerHTML = state.tiangOutHistory.map(row => `
@@ -1672,9 +1693,76 @@
             <div><span class="text-slate-400">Kirim:</span> ${row.sender || '-'}</div>
           </td>
           <td class="py-2.5 px-3 text-xs text-slate-600">${row.notes || '-'}</td>
+          <td class="py-2.5 px-3 text-right">
+            <button type="button" onclick="openUniversalEdit('tiangOut','${row.id}')" class="px-3 py-1.5 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-semibold">
+              Edit
+            </button>
+          </td>
         </tr>
       `).join('');
     }
+
+    function renderStats() {
+      const activeStock = state.stock.length;
+      const totalOut = state.outHistory.length;
+      const newCount = state.stock.filter(x => x.status === 'Baru').length;
+      const issueCount = state.stock.filter(x => x.status === 'Rusak' || x.status === 'Dismantel').length;
+
+      document.getElementById('statStock').textContent = activeStock;
+      document.getElementById('statOut').textContent = totalOut;
+      document.getElementById('statNew').textContent = newCount;
+      document.getElementById('statIssue').textContent = issueCount;
+
+      const dl = document.getElementById('stockSNList');
+      if (dl) {
+        dl.innerHTML = state.stock.map(x => `<option value="${x.sn}">${x.merk} • ${x.area}</option>`).join('');
+      }
+    }
+
+    function renderAll() {
+      renderStats();
+      renderStockTable();
+      renderOutTable();
+      renderCableStockTable();
+      renderCableOutTable();
+      renderAccStockSelect();
+      renderAccStockTable();
+      renderAccOutTable();
+      renderTiangStockSelect();
+      renderTiangStockTable();
+      renderTiangOutTable();
+    }
+
+    // Cable sub-menu toggle
+    document.querySelectorAll('.cable-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.cableMode;
+        document.querySelectorAll('.cable-mode-btn').forEach(b => {
+          b.className = 'cable-mode-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900';
+        });
+        btn.className = 'cable-mode-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-brand-700 shadow-sm';
+        document.getElementById('formCableMasuk').classList.toggle('hidden', mode !== 'masuk');
+        document.getElementById('formCableKeluar').classList.toggle('hidden', mode !== 'keluar');
+      });
+    });
+
+    document.getElementById('cableArea').addEventListener('change', populateCablePOSelect);
+    document.getElementById('cablePO').addEventListener('change', toggleCablePOManual);
+    document.getElementById('cableName').addEventListener('change', toggleCableNameManual);
+    document.getElementById('searchCable').addEventListener('input', renderCableStockTable);
+
+    document.getElementById('cablePhotoInput').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        currentCablePhoto = await compressImage(file);
+        document.getElementById('cablePhotoPreview').src = currentCablePhoto;
+        document.getElementById('cablePhotoPreviewWrap').classList.remove('hidden');
+        document.getElementById('btnClearCablePhoto').classList.remove('hidden');
+      } catch {
+        showToast('Gagal memuat foto dokumentasi kabel.', 'error');
+      }
+    });
 
     document.getElementById('btnClearCablePhoto').addEventListener('click', () => {
       currentCablePhoto = '';
@@ -1688,10 +1776,9 @@
       e.preventDefault();
       const poSelect = document.getElementById('cablePO').value;
       const po = poSelect === 'ISI MANUAL' ? document.getElementById('cablePOManual').value.trim() : poSelect;
-      const cableNameSelect = document.getElementById('cableName').value;
-      const cableName = cableNameSelect === 'MANUAL'
-        ? document.getElementById('cableNameManual').value.trim()
-        : cableNameSelect;
+      const nameSelect = document.getElementById('cableName').value;
+      const cableName = nameSelect === 'MANUAL' ? document.getElementById('cableNameManual').value.trim() : nameSelect;
+
       const record = {
         id: 'CBL-' + Date.now(),
         date: document.getElementById('cableDate').value,
@@ -1704,6 +1791,7 @@
         photoBase64: currentCablePhoto,
         photoUrl: currentCablePhoto
       };
+
       state.cableStock.unshift(record);
       saveLocalState();
       renderAll();
@@ -2304,6 +2392,196 @@
       closeEditModal();
       await callApi({ action: 'deleteStock', id, sn });
       showToast(`Data ONT ${sn} dihapus.`, 'info');
+    });
+
+    // Universal Edit & Delete (ONT Keluar, Cable Masuk/Keluar, Acc Masuk/Keluar, Tiang Masuk/Keluar)
+    const UNI_CONFIG = {
+      ontOut: {
+        title: 'Edit ONT Keluar',
+        listKey: 'outHistory',
+        updateAction: 'updateOut',
+        deleteAction: 'deleteOut',
+        fields: [
+          { key: 'sn', label: 'Nomor SN', type: 'text', required: true },
+          { key: 'merk', label: 'Merk ONT', type: 'text', required: true },
+          { key: 'destination', label: 'Tujuan / Teknisi', type: 'text', required: true },
+          { key: 'customerName', label: 'Nama Customer', type: 'text' },
+          { key: 'customerId', label: 'ID Customer', type: 'text' },
+          { key: 'notes', label: 'Catatan', type: 'text' }
+        ]
+      },
+      cableStock: {
+        title: 'Edit Material Cable Masuk',
+        listKey: 'cableStock',
+        updateAction: 'updateCableStock',
+        deleteAction: 'deleteCableStock',
+        fields: [
+          { key: 'date', label: 'Tanggal', type: 'date', required: true },
+          { key: 'cableName', label: 'Cable Name', type: 'text', required: true },
+          { key: 'qty', label: 'Quantity', type: 'number', required: true },
+          { key: 'area', label: 'Area / Stasiun', type: 'text', required: true },
+          { key: 'po', label: 'Nomor PO', type: 'text' },
+          { key: 'receiver', label: 'Penerima', type: 'text', required: true },
+          { key: 'sender', label: 'Pengirim', type: 'text', required: true }
+        ]
+      },
+      cableOut: {
+        title: 'Edit Material Cable Keluar',
+        listKey: 'cableOutHistory',
+        updateAction: 'updateCableOut',
+        deleteAction: 'deleteCableOut',
+        fields: [
+          { key: 'date', label: 'Tanggal', type: 'date', required: true },
+          { key: 'cableName', label: 'Cable Name', type: 'text', required: true },
+          { key: 'qty', label: 'Qty Keluar', type: 'number', required: true },
+          { key: 'area', label: 'Area / Stasiun', type: 'text' },
+          { key: 'po', label: 'Nomor PO', type: 'text' },
+          { key: 'receiver', label: 'Penerima', type: 'text', required: true },
+          { key: 'sender', label: 'Pengirim', type: 'text', required: true }
+        ]
+      },
+      accStock: {
+        title: 'Edit Material Accessories Masuk',
+        listKey: 'accStock',
+        updateAction: 'updateAccStock',
+        deleteAction: 'deleteAccStock',
+        fields: [
+          { key: 'date', label: 'Tanggal', type: 'date', required: true },
+          { key: 'accName', label: 'Accessories Name', type: 'text', required: true },
+          { key: 'qty', label: 'Quantity', type: 'number', required: true },
+          { key: 'area', label: 'Area / Stasiun', type: 'text', required: true },
+          { key: 'po', label: 'Nomor PO', type: 'text' },
+          { key: 'receiver', label: 'Penerima', type: 'text', required: true },
+          { key: 'sender', label: 'Pengirim', type: 'text', required: true },
+          { key: 'notes', label: 'Keterangan', type: 'text' }
+        ]
+      },
+      accOut: {
+        title: 'Edit Material Accessories Keluar',
+        listKey: 'accOutHistory',
+        updateAction: 'updateAccOut',
+        deleteAction: 'deleteAccOut',
+        fields: [
+          { key: 'date', label: 'Tanggal', type: 'date', required: true },
+          { key: 'accName', label: 'Accessories Name', type: 'text', required: true },
+          { key: 'qty', label: 'Qty Keluar', type: 'number', required: true },
+          { key: 'area', label: 'Area / Stasiun', type: 'text' },
+          { key: 'po', label: 'Nomor PO', type: 'text' },
+          { key: 'receiver', label: 'Penerima', type: 'text', required: true },
+          { key: 'sender', label: 'Pengirim', type: 'text', required: true },
+          { key: 'notes', label: 'Keterangan', type: 'text' }
+        ]
+      },
+      tiangStock: {
+        title: 'Edit Material Tiang Masuk',
+        listKey: 'tiangStock',
+        updateAction: 'updateTiangStock',
+        deleteAction: 'deleteTiangStock',
+        fields: [
+          { key: 'date', label: 'Tanggal Penerimaan', type: 'date', required: true },
+          { key: 'model', label: 'Model Tiang', type: 'text', required: true },
+          { key: 'qty', label: 'Quantity', type: 'number', required: true },
+          { key: 'area', label: 'Area / Stasiun', type: 'text', required: true },
+          { key: 'po', label: 'Nomor PO', type: 'text' },
+          { key: 'receiver', label: 'Penerima', type: 'text', required: true },
+          { key: 'sender', label: 'Pengirim', type: 'text', required: true },
+          { key: 'notes', label: 'Catatan', type: 'text' }
+        ]
+      },
+      tiangOut: {
+        title: 'Edit Material Tiang Keluar',
+        listKey: 'tiangOutHistory',
+        updateAction: 'updateTiangOut',
+        deleteAction: 'deleteTiangOut',
+        fields: [
+          { key: 'date', label: 'Tanggal Keluar', type: 'date', required: true },
+          { key: 'model', label: 'Model Tiang', type: 'text', required: true },
+          { key: 'qty', label: 'Qty Keluar', type: 'number', required: true },
+          { key: 'area', label: 'Area / Stasiun', type: 'text' },
+          { key: 'po', label: 'Nomor PO', type: 'text' },
+          { key: 'receiver', label: 'Penerima', type: 'text', required: true },
+          { key: 'sender', label: 'Pengirim', type: 'text', required: true },
+          { key: 'notes', label: 'Catatan', type: 'text' }
+        ]
+      }
+    };
+
+    window.openUniversalEdit = function(kind, id) {
+      const cfg = UNI_CONFIG[kind];
+      if (!cfg) return;
+      const item = (state[cfg.listKey] || []).find(x => String(x.id) === String(id));
+      if (!item) return;
+
+      document.getElementById('uniEditKind').value = kind;
+      document.getElementById('uniEditId').value = item.id;
+      document.getElementById('uniEditTitle').textContent = cfg.title;
+
+      const wrap = document.getElementById('uniEditFields');
+      wrap.innerHTML = cfg.fields.map(f => {
+        const val = item[f.key] ?? '';
+        const stepAttr = f.type === 'number' ? 'step="any"' : '';
+        const reqAttr = f.required ? 'required' : '';
+        return `
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">${f.label}</label>
+            <input data-field="${f.key}" type="${f.type}" value="${String(val).replace(/"/g, '&quot;')}" ${stepAttr} ${reqAttr}
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+        `;
+      }).join('');
+
+      const modal = document.getElementById('universalEditModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    function closeUniversalEditModal() {
+      const modal = document.getElementById('universalEditModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('closeUniEditModal').addEventListener('click', closeUniversalEditModal);
+    document.getElementById('cancelUniEdit').addEventListener('click', closeUniversalEditModal);
+
+    document.getElementById('formUniEdit').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const kind = document.getElementById('uniEditKind').value;
+      const id = document.getElementById('uniEditId').value;
+      const cfg = UNI_CONFIG[kind];
+      if (!cfg) return;
+
+      const item = (state[cfg.listKey] || []).find(x => String(x.id) === String(id));
+      if (!item) return;
+
+      document.querySelectorAll('#uniEditFields [data-field]').forEach(inp => {
+        const key = inp.dataset.field;
+        item[key] = inp.type === 'number' ? Number(inp.value) : inp.value.trim();
+      });
+
+      saveLocalState();
+      renderAll();
+      closeUniversalEditModal();
+      await callApi({ action: cfg.updateAction, record: item });
+      showToast(`${cfg.title} berhasil diperbarui.`, 'success');
+    });
+
+    document.getElementById('btnUniDelete').addEventListener('click', async () => {
+      const kind = document.getElementById('uniEditKind').value;
+      const id = document.getElementById('uniEditId').value;
+      const cfg = UNI_CONFIG[kind];
+      if (!cfg) return;
+
+      const list = state[cfg.listKey] || [];
+      const idx = list.findIndex(x => String(x.id) === String(id));
+      if (idx === -1) return;
+
+      list.splice(idx, 1);
+      saveLocalState();
+      renderAll();
+      closeUniversalEditModal();
+      await callApi({ action: cfg.deleteAction, id });
+      showToast('Data berhasil dihapus.', 'info');
     });
 
     // Search & Filters

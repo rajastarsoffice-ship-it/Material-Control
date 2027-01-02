@@ -1515,10 +1515,15 @@
             <div class="text-xs text-slate-500">${row.customerId || ''}</div>
           </td>
           <td class="py-2.5 px-3 text-slate-600">${row.notes || '-'}</td>
-          <td class="py-2.5 px-3 text-right">
-            <button type="button" onclick="openUniversalEdit('ontOut','${row.id}')" class="px-3 py-1.5 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-semibold">
-              Edit
-            </button>
+          <td class="py-2.5 px-3 text-right whitespace-nowrap">
+            <div class="inline-flex gap-1.5">
+              <button type="button" onclick="returnOntToStock('${row.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold">
+                Retur
+              </button>
+              <button type="button" onclick="openUniversalEdit('ontOut','${row.id}')" class="px-3 py-1.5 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-semibold">
+                Edit
+              </button>
+            </div>
           </td>
         </tr>
       `).join('');
@@ -2455,6 +2460,42 @@
       await callApi({ action: 'deleteStock', id, sn });
       showToast(`Data ONT ${sn} dihapus.`, 'info');
     });
+
+    // Retur ONT dari Riwayat Keluar kembali ke Stok ONT Masuk
+    window.returnOntToStock = async function(id) {
+      const idx = state.outHistory.findIndex(x => String(x.id) === String(id));
+      if (idx === -1) return;
+      const outItem = state.outHistory[idx];
+
+      // Cegah duplikasi SN jika sudah ada di stok
+      const exists = state.stock.some(x => String(x.sn).toUpperCase() === String(outItem.sn).toUpperCase());
+      if (exists) {
+        showToast(`SN ${outItem.sn} sudah ada di stok ONT Masuk.`, 'error');
+        return;
+      }
+
+      const restored = {
+        id: 'ONT-' + Date.now(),
+        timestamp: new Date().toLocaleString('id-ID'),
+        merk: outItem.merk || 'Manual',
+        sn: String(outItem.sn || '').toUpperCase(),
+        status: 'Baru',
+        customerName: outItem.customerName || '',
+        customerId: outItem.customerId || '',
+        area: 'Tasikmalaya',
+        po: 'RETUR',
+        photoBase64: '',
+        photoUrl: ''
+      };
+
+      state.outHistory.splice(idx, 1);
+      state.stock.unshift(restored);
+      saveLocalState();
+      renderAll();
+
+      await callApi({ action: 'returnOut', id: outItem.id, restored });
+      showToast(`ONT ${restored.sn} berhasil diretur ke Stok ONT Masuk.`, 'success');
+    };
 
     // Universal Edit & Delete (ONT Keluar, Cable Masuk/Keluar, Acc Masuk/Keluar, Tiang Masuk/Keluar)
     const UNI_CONFIG = {
